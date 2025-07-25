@@ -1,12 +1,20 @@
-// Update this page (the content is just a fallback if you fail to update the page)
+import React from 'react';
+import { Navbar } from '@/components/ui/navbar';
+import { HeroSection } from '@/components/hero-section';
+import { MarketplaceSection } from '@/components/marketplace-section';
+import { DashboardSection } from '@/components/dashboard-section';
+import { FeaturesSection } from '@/components/features-section';
 
 const Index = () => {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background">
-      <div className="text-center">
-        <h1 className="text-4xl font-bold mb-4">Welcome to Your Blank App</h1>
-        <p className="text-xl text-muted-foreground">Start building your amazing project here!</p>
-      </div>
+    <div className="min-h-screen bg-background">
+      <Navbar />
+      <main>
+        <HeroSection />
+        <DashboardSection />
+        <MarketplaceSection />
+        <FeaturesSection />
+      </main>
     </div>
   );
 };
