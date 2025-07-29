@@ -4,7 +4,6 @@ import { HeroSection } from '@/components/hero-section';
 import { MarketplaceSection } from '@/components/marketplace-section';
 import { DashboardSection } from '@/components/dashboard-section';
 import { FeaturesSection } from '@/components/features-section';
-import TokenizationDashboard from '@/components/tokenization/TokenizationDashboard';
 
 const Index = () => {
   return (
@@ -12,7 +11,6 @@ const Index = () => {
       <Navbar />
       <main>
         <HeroSection />
-        <TokenizationDashboard />
         <DashboardSection />
         <MarketplaceSection />
         <FeaturesSection />
