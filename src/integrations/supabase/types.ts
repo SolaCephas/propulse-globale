@@ -14,16 +14,415 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      investments: {
+        Row: {
+          id: string
+          investor_id: string
+          price_per_token: number
+          property_id: string
+          purchased_at: string
+          token_id: string
+          tokens_purchased: number
+          total_amount: number
+          transaction_hash: string | null
+        }
+        Insert: {
+          id?: string
+          investor_id: string
+          price_per_token: number
+          property_id: string
+          purchased_at?: string
+          token_id: string
+          tokens_purchased: number
+          total_amount: number
+          transaction_hash?: string | null
+        }
+        Update: {
+          id?: string
+          investor_id?: string
+          price_per_token?: number
+          property_id?: string
+          purchased_at?: string
+          token_id?: string
+          tokens_purchased?: number
+          total_amount?: number
+          transaction_hash?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "investments_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "investments_token_id_fkey"
+            columns: ["token_id"]
+            isOneToOne: false
+            referencedRelation: "property_tokens"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      professional_validations: {
+        Row: {
+          completed_at: string | null
+          created_at: string
+          estimated_value: number | null
+          id: string
+          professional_id: string
+          property_id: string
+          status: Database["public"]["Enums"]["verification_status"]
+          validation_documents: string[] | null
+          validation_report: string | null
+        }
+        Insert: {
+          completed_at?: string | null
+          created_at?: string
+          estimated_value?: number | null
+          id?: string
+          professional_id: string
+          property_id: string
+          status?: Database["public"]["Enums"]["verification_status"]
+          validation_documents?: string[] | null
+          validation_report?: string | null
+        }
+        Update: {
+          completed_at?: string | null
+          created_at?: string
+          estimated_value?: number | null
+          id?: string
+          professional_id?: string
+          property_id?: string
+          status?: Database["public"]["Enums"]["verification_status"]
+          validation_documents?: string[] | null
+          validation_report?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "professional_validations_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      profiles: {
+        Row: {
+          address: string | null
+          city: string | null
+          country: string | null
+          created_at: string
+          date_of_birth: string | null
+          email: string
+          full_name: string | null
+          id: string
+          phone: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          address?: string | null
+          city?: string | null
+          country?: string | null
+          created_at?: string
+          date_of_birth?: string | null
+          email: string
+          full_name?: string | null
+          id?: string
+          phone?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          address?: string | null
+          city?: string | null
+          country?: string | null
+          created_at?: string
+          date_of_birth?: string | null
+          email?: string
+          full_name?: string | null
+          id?: string
+          phone?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      properties: {
+        Row: {
+          address: string
+          bathrooms: number | null
+          bedrooms: number | null
+          built_area: number | null
+          city: string
+          country: string
+          created_at: string
+          description: string | null
+          documents: string[] | null
+          estimated_value: number | null
+          id: string
+          images: string[] | null
+          latitude: number | null
+          longitude: number | null
+          owner_id: string
+          professional_id: string | null
+          property_type: Database["public"]["Enums"]["property_type"]
+          status: Database["public"]["Enums"]["property_status"]
+          title: string
+          tokenized_at: string | null
+          total_area: number | null
+          updated_at: string
+          validated_at: string | null
+          validated_value: number | null
+          year_built: number | null
+        }
+        Insert: {
+          address: string
+          bathrooms?: number | null
+          bedrooms?: number | null
+          built_area?: number | null
+          city: string
+          country: string
+          created_at?: string
+          description?: string | null
+          documents?: string[] | null
+          estimated_value?: number | null
+          id?: string
+          images?: string[] | null
+          latitude?: number | null
+          longitude?: number | null
+          owner_id: string
+          professional_id?: string | null
+          property_type: Database["public"]["Enums"]["property_type"]
+          status?: Database["public"]["Enums"]["property_status"]
+          title: string
+          tokenized_at?: string | null
+          total_area?: number | null
+          updated_at?: string
+          validated_at?: string | null
+          validated_value?: number | null
+          year_built?: number | null
+        }
+        Update: {
+          address?: string
+          bathrooms?: number | null
+          bedrooms?: number | null
+          built_area?: number | null
+          city?: string
+          country?: string
+          created_at?: string
+          description?: string | null
+          documents?: string[] | null
+          estimated_value?: number | null
+          id?: string
+          images?: string[] | null
+          latitude?: number | null
+          longitude?: number | null
+          owner_id?: string
+          professional_id?: string | null
+          property_type?: Database["public"]["Enums"]["property_type"]
+          status?: Database["public"]["Enums"]["property_status"]
+          title?: string
+          tokenized_at?: string | null
+          total_area?: number | null
+          updated_at?: string
+          validated_at?: string | null
+          validated_value?: number | null
+          year_built?: number | null
+        }
+        Relationships: []
+      }
+      property_tokens: {
+        Row: {
+          available_supply: number
+          blockchain_address: string | null
+          contract_address: string | null
+          created_at: string
+          id: string
+          price_per_token: number
+          property_id: string
+          token_name: string
+          token_symbol: string
+          total_supply: number
+          updated_at: string
+        }
+        Insert: {
+          available_supply: number
+          blockchain_address?: string | null
+          contract_address?: string | null
+          created_at?: string
+          id?: string
+          price_per_token: number
+          property_id: string
+          token_name: string
+          token_symbol: string
+          total_supply: number
+          updated_at?: string
+        }
+        Update: {
+          available_supply?: number
+          blockchain_address?: string | null
+          contract_address?: string | null
+          created_at?: string
+          id?: string
+          price_per_token?: number
+          property_id?: string
+          token_name?: string
+          token_symbol?: string
+          total_supply?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "property_tokens_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      transactions: {
+        Row: {
+          amount: number
+          completed_at: string | null
+          created_at: string
+          currency: string
+          id: string
+          property_id: string | null
+          status: string
+          transaction_hash: string | null
+          transaction_type: Database["public"]["Enums"]["transaction_type"]
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          completed_at?: string | null
+          created_at?: string
+          currency?: string
+          id?: string
+          property_id?: string | null
+          status?: string
+          transaction_hash?: string | null
+          transaction_type: Database["public"]["Enums"]["transaction_type"]
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          completed_at?: string | null
+          created_at?: string
+          currency?: string
+          id?: string
+          property_id?: string | null
+          status?: string
+          transaction_hash?: string | null
+          transaction_type?: Database["public"]["Enums"]["transaction_type"]
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "transactions_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_roles: {
+        Row: {
+          assigned_at: string
+          id: string
+          role: Database["public"]["Enums"]["user_role"]
+          user_id: string
+        }
+        Insert: {
+          assigned_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["user_role"]
+          user_id: string
+        }
+        Update: {
+          assigned_at?: string
+          id?: string
+          role?: Database["public"]["Enums"]["user_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      verification_documents: {
+        Row: {
+          document_type: string
+          document_url: string
+          id: string
+          notes: string | null
+          status: Database["public"]["Enums"]["verification_status"]
+          uploaded_at: string
+          user_id: string
+          verified_at: string | null
+          verified_by: string | null
+        }
+        Insert: {
+          document_type: string
+          document_url: string
+          id?: string
+          notes?: string | null
+          status?: Database["public"]["Enums"]["verification_status"]
+          uploaded_at?: string
+          user_id: string
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Update: {
+          document_type?: string
+          document_url?: string
+          id?: string
+          notes?: string | null
+          status?: Database["public"]["Enums"]["verification_status"]
+          uploaded_at?: string
+          user_id?: string
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      get_current_user_role: {
+        Args: Record<PropertyKey, never>
+        Returns: Database["public"]["Enums"]["user_role"]
+      }
+      has_role: {
+        Args: {
+          _user_id: string
+          _role: Database["public"]["Enums"]["user_role"]
+        }
+        Returns: boolean
+      }
     }
     Enums: {
-      [_ in never]: never
+      property_status:
+        | "draft"
+        | "under_review"
+        | "validated"
+        | "tokenized"
+        | "active"
+        | "sold"
+      property_type: "residential" | "commercial" | "industrial" | "land"
+      transaction_type: "purchase" | "sale" | "dividend" | "fee"
+      user_role:
+        | "guest"
+        | "professional"
+        | "property_owner"
+        | "investor"
+        | "admin"
+      verification_status: "pending" | "verified" | "rejected"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +549,25 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      property_status: [
+        "draft",
+        "under_review",
+        "validated",
+        "tokenized",
+        "active",
+        "sold",
+      ],
+      property_type: ["residential", "commercial", "industrial", "land"],
+      transaction_type: ["purchase", "sale", "dividend", "fee"],
+      user_role: [
+        "guest",
+        "professional",
+        "property_owner",
+        "investor",
+        "admin",
+      ],
+      verification_status: ["pending", "verified", "rejected"],
+    },
   },
 } as const
