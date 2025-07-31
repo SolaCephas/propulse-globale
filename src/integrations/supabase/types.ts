@@ -50,6 +50,13 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "investments_investor_id_fkey"
+            columns: ["investor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
             foreignKeyName: "investments_property_id_fkey"
             columns: ["property_id"]
             isOneToOne: false
@@ -69,37 +76,44 @@ export type Database = {
         Row: {
           completed_at: string | null
           created_at: string
-          estimated_value: number | null
+          estimated_value: number
           id: string
           professional_id: string
           property_id: string
-          status: Database["public"]["Enums"]["verification_status"]
+          status: Database["public"]["Enums"]["validation_status"]
           validation_documents: string[] | null
-          validation_report: string | null
+          validation_report: string
         }
         Insert: {
           completed_at?: string | null
           created_at?: string
-          estimated_value?: number | null
+          estimated_value: number
           id?: string
           professional_id: string
           property_id: string
-          status?: Database["public"]["Enums"]["verification_status"]
+          status?: Database["public"]["Enums"]["validation_status"]
           validation_documents?: string[] | null
-          validation_report?: string | null
+          validation_report: string
         }
         Update: {
           completed_at?: string | null
           created_at?: string
-          estimated_value?: number | null
+          estimated_value?: number
           id?: string
           professional_id?: string
           property_id?: string
-          status?: Database["public"]["Enums"]["verification_status"]
+          status?: Database["public"]["Enums"]["validation_status"]
           validation_documents?: string[] | null
-          validation_report?: string | null
+          validation_report?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "professional_validations_professional_id_fkey"
+            columns: ["professional_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
           {
             foreignKeyName: "professional_validations_property_id_fkey"
             columns: ["property_id"]
@@ -233,7 +247,22 @@ export type Database = {
           validated_value?: number | null
           year_built?: number | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "properties_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "properties_professional_id_fkey"
+            columns: ["professional_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
       }
       property_tokens: {
         Row: {
@@ -293,7 +322,7 @@ export type Database = {
           currency: string
           id: string
           property_id: string | null
-          status: string
+          status: Database["public"]["Enums"]["transaction_status"]
           transaction_hash: string | null
           transaction_type: Database["public"]["Enums"]["transaction_type"]
           user_id: string
@@ -305,7 +334,7 @@ export type Database = {
           currency?: string
           id?: string
           property_id?: string | null
-          status?: string
+          status?: Database["public"]["Enums"]["transaction_status"]
           transaction_hash?: string | null
           transaction_type: Database["public"]["Enums"]["transaction_type"]
           user_id: string
@@ -317,7 +346,7 @@ export type Database = {
           currency?: string
           id?: string
           property_id?: string | null
-          status?: string
+          status?: Database["public"]["Enums"]["transaction_status"]
           transaction_hash?: string | null
           transaction_type?: Database["public"]["Enums"]["transaction_type"]
           user_id?: string
@@ -329,6 +358,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "properties"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transactions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
           },
         ]
       }
@@ -351,11 +387,19 @@ export type Database = {
           role?: Database["public"]["Enums"]["user_role"]
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "user_roles_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
       }
       verification_documents: {
         Row: {
-          document_type: string
+          document_type: Database["public"]["Enums"]["document_type"]
           document_url: string
           id: string
           notes: string | null
@@ -366,7 +410,7 @@ export type Database = {
           verified_by: string | null
         }
         Insert: {
-          document_type: string
+          document_type: Database["public"]["Enums"]["document_type"]
           document_url: string
           id?: string
           notes?: string | null
@@ -377,7 +421,7 @@ export type Database = {
           verified_by?: string | null
         }
         Update: {
-          document_type?: string
+          document_type?: Database["public"]["Enums"]["document_type"]
           document_url?: string
           id?: string
           notes?: string | null
@@ -387,17 +431,21 @@ export type Database = {
           verified_at?: string | null
           verified_by?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "verification_documents_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
       }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
-      get_current_user_role: {
-        Args: Record<PropertyKey, never>
-        Returns: Database["public"]["Enums"]["user_role"]
-      }
       has_role: {
         Args: {
           _user_id: string
@@ -407,21 +455,22 @@ export type Database = {
       }
     }
     Enums: {
+      document_type: "passport" | "driver_license" | "proof_of_address"
       property_status:
         | "draft"
-        | "under_review"
-        | "validated"
+        | "pending_validation"
+        | "verified"
+        | "rejected"
         | "tokenized"
-        | "active"
-        | "sold"
       property_type: "residential" | "commercial" | "industrial" | "land"
-      transaction_type: "purchase" | "sale" | "dividend" | "fee"
-      user_role:
-        | "guest"
-        | "professional"
-        | "property_owner"
-        | "investor"
-        | "admin"
+      transaction_status: "pending" | "completed" | "failed"
+      transaction_type:
+        | "token_purchase"
+        | "token_sale"
+        | "withdrawal"
+        | "deposit"
+      user_role: "owner" | "investor" | "professional"
+      validation_status: "pending" | "approved" | "rejected"
       verification_status: "pending" | "verified" | "rejected"
     }
     CompositeTypes: {
@@ -550,23 +599,24 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      document_type: ["passport", "driver_license", "proof_of_address"],
       property_status: [
         "draft",
-        "under_review",
-        "validated",
+        "pending_validation",
+        "verified",
+        "rejected",
         "tokenized",
-        "active",
-        "sold",
       ],
       property_type: ["residential", "commercial", "industrial", "land"],
-      transaction_type: ["purchase", "sale", "dividend", "fee"],
-      user_role: [
-        "guest",
-        "professional",
-        "property_owner",
-        "investor",
-        "admin",
+      transaction_status: ["pending", "completed", "failed"],
+      transaction_type: [
+        "token_purchase",
+        "token_sale",
+        "withdrawal",
+        "deposit",
       ],
+      user_role: ["owner", "investor", "professional"],
+      validation_status: ["pending", "approved", "rejected"],
       verification_status: ["pending", "verified", "rejected"],
     },
   },
