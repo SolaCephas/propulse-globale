@@ -59,15 +59,14 @@ export function Navbar({ className }: NavbarProps) {
               </Badge>
             </div>
 
-            {/* Wallet Connection */}
-            <Button variant="outline" className="hidden md:flex items-center space-x-2">
-              <Wallet className="h-4 w-4" />
-              <span>Connect Wallet</span>
-            </Button>
-
-            {/* Profile */}
-            <Button variant="ghost" size="icon" className="hidden md:flex">
+            {/* Login Button */}
+            <Button 
+              variant="outline" 
+              className="hidden md:flex items-center space-x-2"
+              onClick={() => window.location.href = '/auth'}
+            >
               <User className="h-4 w-4" />
+              <span>Login</span>
             </Button>
 
             {/* Mobile Menu Toggle */}
@@ -99,13 +98,13 @@ export function Navbar({ className }: NavbarProps) {
                 Analytics
               </a>
               <div className="pt-4 border-t border-border">
-                <Button variant="outline" className="w-full mb-3">
-                  <Wallet className="h-4 w-4 mr-2" />
-                  Connect Wallet
-                </Button>
-                <Button variant="ghost" className="w-full">
+                <Button 
+                  variant="outline" 
+                  className="w-full"
+                  onClick={() => window.location.href = '/auth'}
+                >
                   <User className="h-4 w-4 mr-2" />
-                  Profile
+                  Login
                 </Button>
               </div>
             </div>

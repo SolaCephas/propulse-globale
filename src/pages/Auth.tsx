@@ -3,30 +3,87 @@ import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Label } from '@/components/ui/label';
+import { Badge } from '@/components/ui/badge';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Building } from 'lucide-react';
+import { User, Session } from '@supabase/supabase-js';
+import { Building, ArrowLeft, UserPlus, LogIn } from 'lucide-react';
 
 const Auth = () => {
+  const [user, setUser] = useState<User | null>(null);
+  const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(false);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
+  const [selectedRole, setSelectedRole] = useState<'investor' | 'professional' | 'owner'>('investor');
   const navigate = useNavigate();
   const { toast } = useToast();
 
   useEffect(() => {
-    // Check if user is already authenticated
-    const checkAuth = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (session) {
-        navigate('/professional-dashboard');
+    // Set up auth state listener
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      (event, session) => {
+        setSession(session);
+        setUser(session?.user ?? null);
+        
+        if (session) {
+          // Redirect based on user role
+          setTimeout(() => {
+            redirectBasedOnRole(session.user.id);
+          }, 0);
+        }
       }
-    };
-    checkAuth();
+    );
+
+    // Check for existing session
+    supabase.auth.getSession().then(({ data: { session } }) => {
+      setSession(session);
+      setUser(session?.user ?? null);
+      
+      if (session) {
+        redirectBasedOnRole(session.user.id);
+      }
+    });
+
+    return () => subscription.unsubscribe();
   }, [navigate]);
+
+  const redirectBasedOnRole = async (userId: string) => {
+    try {
+      const { data, error } = await supabase
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', userId)
+        .single();
+
+      if (error) {
+        console.error('Error fetching user role:', error);
+        navigate('/');
+        return;
+      }
+
+      const role = data?.role;
+      switch (role) {
+        case 'professional':
+          navigate('/dashboard/professional');
+          break;
+        case 'owner':
+          navigate('/dashboard/owner');
+          break;
+        case 'investor':
+        default:
+          navigate('/dashboard/investor');
+          break;
+      }
+    } catch (error) {
+      console.error('Error redirecting user:', error);
+      navigate('/');
+    }
+  };
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -42,10 +99,8 @@ const Auth = () => {
 
       toast({
         title: "Welcome back!",
-        description: "You have successfully signed in.",
+        description: "You have been successfully signed in.",
       });
-      
-      navigate('/professional-dashboard');
     } catch (error: any) {
       toast({
         title: "Sign in failed",
@@ -62,13 +117,16 @@ const Auth = () => {
     setLoading(true);
 
     try {
+      const redirectUrl = `${window.location.origin}/`;
+      
       const { error } = await supabase.auth.signUp({
         email,
         password,
         options: {
-          emailRedirectTo: `${window.location.origin}/professional-dashboard`,
+          emailRedirectTo: redirectUrl,
           data: {
             full_name: fullName,
+            role: selectedRole
           }
         }
       });
@@ -90,72 +148,93 @@ const Auth = () => {
     }
   };
 
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted flex items-center justify-center p-4">
-      <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          <div className="flex items-center justify-center mb-4">
-            <Building className="h-8 w-8 text-primary mr-2" />
-            <h1 className="text-2xl font-bold text-foreground">REAM Professional</h1>
-          </div>
-          <p className="text-muted-foreground">Property Verification Platform</p>
+  if (user) {
+    return (
+      <div className="min-h-screen bg-background flex items-center justify-center">
+        <div className="text-center">
+          <Building className="h-8 w-8 text-primary mx-auto mb-4 animate-pulse" />
+          <p className="text-muted-foreground">Redirecting to your dashboard...</p>
         </div>
+      </div>
+    );
+  }
 
-        <Card className="shadow-xl border-border/50">
-          <CardHeader className="space-y-1">
-            <CardTitle className="text-2xl text-center">Welcome</CardTitle>
-            <CardDescription className="text-center">
-              Sign in to your professional account or create a new one
-            </CardDescription>
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-background via-background to-background/95 flex items-center justify-center p-4">
+      <div className="w-full max-w-md">
+        <Card className="shadow-2xl border-0 bg-card/50 backdrop-blur-sm">
+          <CardHeader className="text-center space-y-4">
+            <div className="flex items-center justify-center space-x-2">
+              <div className="w-10 h-10 bg-gradient-primary rounded-lg flex items-center justify-center">
+                <Building className="h-6 w-6 text-primary-foreground" />
+              </div>
+              <span className="font-bold text-2xl text-foreground">REAM</span>
+            </div>
+            <div>
+              <CardTitle className="text-2xl text-foreground">Welcome to REAM</CardTitle>
+              <CardDescription className="text-muted-foreground">
+                Real Estate Asset Management Platform
+              </CardDescription>
+            </div>
           </CardHeader>
+
           <CardContent>
             <Tabs defaultValue="signin" className="w-full">
               <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="signin">Sign In</TabsTrigger>
-                <TabsTrigger value="signup">Sign Up</TabsTrigger>
+                <TabsTrigger value="signin" className="flex items-center gap-2">
+                  <LogIn className="h-4 w-4" />
+                  Sign In
+                </TabsTrigger>
+                <TabsTrigger value="signup" className="flex items-center gap-2">
+                  <UserPlus className="h-4 w-4" />
+                  Sign Up
+                </TabsTrigger>
               </TabsList>
-              
-              <TabsContent value="signin">
+
+              <TabsContent value="signin" className="space-y-4 mt-4">
                 <form onSubmit={handleSignIn} className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="email">Email</Label>
+                    <Label htmlFor="signin-email">Email</Label>
                     <Input
-                      id="email"
+                      id="signin-email"
                       type="email"
-                      placeholder="professional@example.com"
+                      placeholder="Enter your email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       required
+                      disabled={loading}
                     />
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="password">Password</Label>
+                    <Label htmlFor="signin-password">Password</Label>
                     <Input
-                      id="password"
+                      id="signin-password"
                       type="password"
+                      placeholder="Enter your password"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       required
+                      disabled={loading}
                     />
                   </div>
                   <Button type="submit" className="w-full" disabled={loading}>
-                    {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    Sign In
+                    {loading ? "Signing in..." : "Sign In"}
                   </Button>
                 </form>
               </TabsContent>
 
-              <TabsContent value="signup">
+              <TabsContent value="signup" className="space-y-4 mt-4">
                 <form onSubmit={handleSignUp} className="space-y-4">
                   <div className="space-y-2">
-                    <Label htmlFor="fullName">Full Name</Label>
+                    <Label htmlFor="signup-name">Full Name</Label>
                     <Input
-                      id="fullName"
+                      id="signup-name"
                       type="text"
-                      placeholder="John Doe"
+                      placeholder="Enter your full name"
                       value={fullName}
                       onChange={(e) => setFullName(e.target.value)}
                       required
+                      disabled={loading}
                     />
                   </div>
                   <div className="space-y-2">
@@ -163,10 +242,11 @@ const Auth = () => {
                     <Input
                       id="signup-email"
                       type="email"
-                      placeholder="professional@example.com"
+                      placeholder="Enter your email"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       required
+                      disabled={loading}
                     />
                   </div>
                   <div className="space-y-2">
@@ -174,27 +254,56 @@ const Auth = () => {
                     <Input
                       id="signup-password"
                       type="password"
+                      placeholder="Create a password"
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       required
-                      minLength={6}
+                      disabled={loading}
                     />
                   </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="role-select">Account Type</Label>
+                    <Select value={selectedRole} onValueChange={(value: 'investor' | 'professional' | 'owner') => setSelectedRole(value)}>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select your role" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="investor">
+                          <div className="flex items-center gap-2">
+                            <span>Investor</span>
+                            <Badge variant="secondary">Investment Platform</Badge>
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="professional">
+                          <div className="flex items-center gap-2">
+                            <span>Professional</span>
+                            <Badge variant="secondary">Validation Service</Badge>
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="owner">
+                          <div className="flex items-center gap-2">
+                            <span>Property Owner</span>
+                            <Badge variant="secondary">Asset Management</Badge>
+                          </div>
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
                   <Button type="submit" className="w-full" disabled={loading}>
-                    {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    Create Professional Account
+                    {loading ? "Creating account..." : "Create Account"}
                   </Button>
                 </form>
               </TabsContent>
             </Tabs>
 
-            <div className="mt-6 text-center">
-              <Button
-                variant="link"
+            <div className="mt-6 pt-4 border-t border-border">
+              <Button 
+                variant="ghost" 
                 onClick={() => navigate('/')}
-                className="text-sm text-muted-foreground"
+                className="w-full flex items-center gap-2"
               >
-                ← Back to homepage
+                <ArrowLeft className="h-4 w-4" />
+                Back to homepage
               </Button>
             </div>
           </CardContent>
