@@ -72,7 +72,7 @@ export const DocumentUploadForm: React.FC<DocumentUploadFormProps> = ({ userId }
         .from('verification_documents')
         .insert({
           user_id: userId,
-          document_type: documentType,
+          document_type: documentType as any,
           document_url: publicUrl,
           notes: notes || null,
           status: 'pending'

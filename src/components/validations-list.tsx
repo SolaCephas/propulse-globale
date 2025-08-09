@@ -97,7 +97,7 @@ export const ValidationsList: React.FC<ValidationsListProps> = ({ professionalId
       const validation = validations.find(v => v.id === validationId);
       if (validation) {
         const propertyStatus = newStatus === 'approved' ? 'verified' : 
-                             newStatus === 'rejected' ? 'draft' : 'under_validation';
+                             newStatus === 'rejected' ? 'draft' : 'pending_validation';
         
         const { error: propError } = await supabase
           .from('properties')

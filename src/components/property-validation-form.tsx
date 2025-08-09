@@ -44,7 +44,7 @@ export const PropertyValidationForm: React.FC<PropertyValidationFormProps> = ({
       const { data, error } = await supabase
         .from('properties')
         .select('id, title, address, city, country, status')
-        .in('status', ['pending', 'under_validation'])
+        .in('status', ['draft', 'pending_validation'])
         .order('created_at', { ascending: false });
 
       if (error) throw error;
@@ -112,7 +112,7 @@ export const PropertyValidationForm: React.FC<PropertyValidationFormProps> = ({
       const { error: updateError } = await supabase
         .from('properties')
         .update({ 
-          status: 'under_validation',
+          status: 'pending_validation',
           professional_id: professionalId 
         })
         .eq('id', selectedPropertyId);
