@@ -459,13 +459,28 @@ export type Database = {
       }
     }
     Enums: {
-      document_type: "passport" | "driver_license" | "proof_of_address"
+      document_type:
+        | "passport"
+        | "driver_license"
+        | "proof_of_address"
+        | "property_deed"
+        | "survey_report"
+        | "inspection_report"
+        | "appraisal_report"
+        | "legal_documents"
+        | "insurance_documents"
+        | "tax_documents"
+        | "permit_documents"
+        | "environmental_report"
+        | "other"
       property_status:
         | "draft"
         | "pending_validation"
         | "verified"
         | "rejected"
         | "tokenized"
+        | "pending"
+        | "under_validation"
       property_type: "residential" | "commercial" | "industrial" | "land"
       transaction_status: "pending" | "completed" | "failed"
       transaction_type:
@@ -603,13 +618,29 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      document_type: ["passport", "driver_license", "proof_of_address"],
+      document_type: [
+        "passport",
+        "driver_license",
+        "proof_of_address",
+        "property_deed",
+        "survey_report",
+        "inspection_report",
+        "appraisal_report",
+        "legal_documents",
+        "insurance_documents",
+        "tax_documents",
+        "permit_documents",
+        "environmental_report",
+        "other",
+      ],
       property_status: [
         "draft",
         "pending_validation",
         "verified",
         "rejected",
         "tokenized",
+        "pending",
+        "under_validation",
       ],
       property_type: ["residential", "commercial", "industrial", "land"],
       transaction_status: ["pending", "completed", "failed"],
