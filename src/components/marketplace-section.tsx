@@ -39,24 +39,44 @@ export function MarketplaceSection() {
       setLoading(true);
       const offset = (page - 1) * pageSize;
       
-      // Fetch properties with their tokens
+      console.log('Fetching properties from Supabase...');
+      
+      // First, try to fetch properties without joins to isolate the issue
       const { data: propertiesData, error, count } = await supabase
         .from('properties')
-        .select(`
-          *,
-          property_tokens(*)
-        `, { count: 'exact' })
+        .select('*', { count: 'exact' })
         .in('status', ['verified', 'tokenized'])
         .range(offset, offset + pageSize - 1)
         .order('created_at', { ascending: false });
 
       if (error) {
         console.error('Error fetching properties:', error);
+        console.error('Error details:', error.message, error.details, error.hint);
         return;
       }
 
+      console.log('Properties fetched successfully:', propertiesData?.length || 0);
+
+      // Now fetch tokens separately for each property
+      let tokensData: any[] = [];
+      if (propertiesData && propertiesData.length > 0) {
+        const propertyIds = propertiesData.map(p => p.id);
+        const { data: tokens, error: tokensError } = await supabase
+          .from('property_tokens')
+          .select('*')
+          .in('property_id', propertyIds);
+        
+        if (tokensError) {
+          console.error('Error fetching tokens:', tokensError);
+        } else {
+          tokensData = tokens || [];
+          console.log('Tokens fetched successfully:', tokensData.length);
+        }
+      }
+
       const transformedProperties: PropertyData[] = propertiesData?.map((property, index) => {
-        const token = property.property_tokens?.[0];
+        // Find the token for this property
+        const token = tokensData.find(t => t.property_id === property.id);
         return {
           id: property.id,
           title: property.title,
@@ -68,7 +88,7 @@ export function MarketplaceSection() {
           annualReturn: Math.random() * 5 + 6, // Random 6-11% return
           propertyValue: property.validated_value || property.estimated_value || 1000000,
           propertyType: property.property_type,
-          status: token?.available_supply > 0 ? 'active' : 'sold'
+          status: (token && token.available_supply > 0) ? 'active' : 'sold'
         } as PropertyData;
       }) || [];
 
