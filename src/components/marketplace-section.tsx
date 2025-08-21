@@ -121,7 +121,7 @@ export function MarketplaceSection() {
   };
 
   return (
-    <section className="py-20 bg-background">
+    <section id="marketplace" className="py-20 bg-background">
       <div className="container mx-auto px-4 lg:px-6">
         {/* Section Header */}
         <div className="text-center mb-12">

@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { Button } from './button';
 import { Badge } from './badge';
 import { Bell, Search, User, Wallet, Menu, X } from 'lucide-react';
@@ -10,6 +11,7 @@ interface NavbarProps {
 
 export function Navbar({ className }: NavbarProps) {
   const [isMenuOpen, setIsMenuOpen] = React.useState(false);
+  const navigate = useNavigate();
 
   return (
     <nav className={cn(
@@ -19,27 +21,36 @@ export function Navbar({ className }: NavbarProps) {
       <div className="container mx-auto px-4 lg:px-6">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <div className="flex items-center space-x-2">
+          <Link to="/" className="flex items-center space-x-2">
             <div className="w-8 h-8 bg-gradient-primary rounded-lg flex items-center justify-center">
               <span className="text-primary-foreground font-bold text-sm">RT</span>
             </div>
             <span className="font-bold text-xl text-foreground">RealToken</span>
-          </div>
+          </Link>
 
           {/* Desktop Navigation */}
           <div className="hidden md:flex items-center space-x-8">
-            <a href="#dashboard" className="text-foreground hover:text-primary transition-colors">
-              Dashboard
-            </a>
-            <a href="#marketplace" className="text-foreground hover:text-primary transition-colors">
+            <Link to="/" className="text-foreground hover:text-primary transition-colors">
+              Home
+            </Link>
+            <button 
+              onClick={() => {
+                if (window.location.pathname === '/') {
+                  document.getElementById('marketplace')?.scrollIntoView({ behavior: 'smooth' });
+                } else {
+                  navigate('/?scrollTo=marketplace');
+                }
+              }}
+              className="text-foreground hover:text-primary transition-colors"
+            >
               Marketplace
-            </a>
-            <a href="#portfolio" className="text-foreground hover:text-primary transition-colors">
-              Portfolio
-            </a>
-            <a href="#analytics" className="text-foreground hover:text-primary transition-colors">
-              Analytics
-            </a>
+            </button>
+            <Link to="/dashboard/investor" className="text-foreground hover:text-primary transition-colors">
+              Dashboard
+            </Link>
+            <Link to="/auth" className="text-foreground hover:text-primary transition-colors">
+              Login
+            </Link>
           </div>
 
           {/* Right Side Actions */}
@@ -63,7 +74,7 @@ export function Navbar({ className }: NavbarProps) {
             <Button 
               variant="outline" 
               className="hidden md:flex items-center space-x-2"
-              onClick={() => window.location.href = '/auth'}
+              onClick={() => navigate('/auth')}
             >
               <User className="h-4 w-4" />
               <span>Login</span>
@@ -85,23 +96,36 @@ export function Navbar({ className }: NavbarProps) {
         {isMenuOpen && (
           <div className="md:hidden py-4 border-t border-border">
             <div className="flex flex-col space-y-3">
-              <a href="#dashboard" className="text-foreground hover:text-primary transition-colors py-2">
-                Dashboard
-              </a>
-              <a href="#marketplace" className="text-foreground hover:text-primary transition-colors py-2">
+              <Link to="/" className="text-foreground hover:text-primary transition-colors py-2" onClick={() => setIsMenuOpen(false)}>
+                Home
+              </Link>
+              <button 
+                onClick={() => {
+                  setIsMenuOpen(false);
+                  if (window.location.pathname === '/') {
+                    document.getElementById('marketplace')?.scrollIntoView({ behavior: 'smooth' });
+                  } else {
+                    navigate('/?scrollTo=marketplace');
+                  }
+                }}
+                className="text-foreground hover:text-primary transition-colors py-2 text-left"
+              >
                 Marketplace
-              </a>
-              <a href="#portfolio" className="text-foreground hover:text-primary transition-colors py-2">
-                Portfolio
-              </a>
-              <a href="#analytics" className="text-foreground hover:text-primary transition-colors py-2">
-                Analytics
-              </a>
+              </button>
+              <Link to="/dashboard/investor" className="text-foreground hover:text-primary transition-colors py-2" onClick={() => setIsMenuOpen(false)}>
+                Dashboard
+              </Link>
+              <Link to="/auth" className="text-foreground hover:text-primary transition-colors py-2" onClick={() => setIsMenuOpen(false)}>
+                Login
+              </Link>
               <div className="pt-4 border-t border-border">
                 <Button 
                   variant="outline" 
                   className="w-full"
-                  onClick={() => window.location.href = '/auth'}
+                  onClick={() => {
+                    setIsMenuOpen(false);
+                    navigate('/auth');
+                  }}
                 >
                   <User className="h-4 w-4 mr-2" />
                   Login
