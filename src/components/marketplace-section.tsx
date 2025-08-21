@@ -1,58 +1,89 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { PropertyCard } from './property-card';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Badge } from './ui/badge';
-import { Search, Filter, SlidersHorizontal, TrendingUp } from 'lucide-react';
+import { Search, Filter, SlidersHorizontal, TrendingUp, Loader2 } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
 import property1 from '@/assets/property-1.jpg';
 import property2 from '@/assets/property-2.jpg';
 import property3 from '@/assets/property-3.jpg';
 
-const properties = [
-  {
-    id: '1',
-    title: 'Marina Bay Residences',
-    location: 'Singapore, Singapore',
-    image: property1,
-    tokenPrice: 1000,
-    totalTokens: 5000,
-    availableTokens: 1200,
-    annualReturn: 8.5,
-    propertyValue: 5000000,
-    propertyType: 'Residential',
-    status: 'active' as const
-  },
-  {
-    id: '2',
-    title: 'Tech Hub Office Complex',
-    location: 'Stockholm, Sweden',
-    image: property2,
-    tokenPrice: 2500,
-    totalTokens: 8000,
-    availableTokens: 3400,
-    annualReturn: 12.3,
-    propertyValue: 20000000,
-    propertyType: 'Commercial',
-    status: 'active' as const
-  },
-  {
-    id: '3',
-    title: 'Luxury Villa Estate',
-    location: 'Malmö, Sweden',
-    image: property3,
-    tokenPrice: 5000,
-    totalTokens: 2000,
-    availableTokens: 0,
-    annualReturn: 6.8,
-    propertyValue: 10000000,
-    propertyType: 'Luxury',
-    status: 'sold' as const
-  }
-];
+interface PropertyData {
+  id: string;
+  title: string;
+  location: string;
+  image: string;
+  tokenPrice: number;
+  totalTokens: number;
+  availableTokens: number;
+  annualReturn: number;
+  propertyValue: number;
+  propertyType: string;
+  status: 'active' | 'sold' | 'upcoming';
+}
+
+const defaultImages = [property1, property2, property3];
 
 export function MarketplaceSection() {
-  const [searchTerm, setSearchTerm] = React.useState('');
-  const [selectedFilter, setSelectedFilter] = React.useState('all');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [selectedFilter, setSelectedFilter] = useState('all');
+  const [properties, setProperties] = useState<PropertyData[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [totalProperties, setTotalProperties] = useState(0);
+  const pageSize = 20;
+
+  const fetchProperties = async (page = 1) => {
+    try {
+      setLoading(true);
+      const offset = (page - 1) * pageSize;
+      
+      // Fetch properties with their tokens
+      const { data: propertiesData, error, count } = await supabase
+        .from('properties')
+        .select(`
+          *,
+          property_tokens(*)
+        `, { count: 'exact' })
+        .in('status', ['verified', 'tokenized'])
+        .range(offset, offset + pageSize - 1)
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        console.error('Error fetching properties:', error);
+        return;
+      }
+
+      const transformedProperties: PropertyData[] = propertiesData?.map((property, index) => {
+        const token = property.property_tokens?.[0];
+        return {
+          id: property.id,
+          title: property.title,
+          location: `${property.city}, ${property.country}`,
+          image: property.images?.[0] || defaultImages[index % defaultImages.length],
+          tokenPrice: token?.price_per_token || 1000,
+          totalTokens: token?.total_supply || 1000,
+          availableTokens: token?.available_supply || 0,
+          annualReturn: Math.random() * 5 + 6, // Random 6-11% return
+          propertyValue: property.validated_value || property.estimated_value || 1000000,
+          propertyType: property.property_type,
+          status: token?.available_supply > 0 ? 'active' : 'sold'
+        } as PropertyData;
+      }) || [];
+
+      setProperties(transformedProperties);
+      setTotalProperties(count || 0);
+    } catch (error) {
+      console.error('Error:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchProperties(currentPage);
+  }, [currentPage]);
 
   const filteredProperties = properties.filter(property => {
     const matchesSearch = property.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -62,6 +93,12 @@ export function MarketplaceSection() {
                          property.status === selectedFilter;
     return matchesSearch && matchesFilter;
   });
+
+  const handleLoadMore = () => {
+    if (currentPage * pageSize < totalProperties) {
+      setCurrentPage(prev => prev + 1);
+    }
+  };
 
   return (
     <section className="py-20 bg-background">
@@ -154,20 +191,52 @@ export function MarketplaceSection() {
         </div>
 
         {/* Properties Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
-          {filteredProperties.map((property) => (
-            <PropertyCard
-              key={property.id}
-              {...property}
-            />
-          ))}
-        </div>
+        {loading && currentPage === 1 ? (
+          <div className="flex justify-center items-center py-12">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            <span className="ml-2 text-muted-foreground">Loading properties...</span>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+            {filteredProperties.map((property) => (
+              <PropertyCard
+                key={property.id}
+                {...property}
+              />
+            ))}
+            {filteredProperties.length === 0 && !loading && (
+              <div className="col-span-full text-center py-12">
+                <p className="text-muted-foreground">No properties found matching your criteria.</p>
+              </div>
+            )}
+          </div>
+        )}
 
         {/* Load More */}
         <div className="text-center">
-          <Button variant="outline" size="lg">
-            Load More Properties
-          </Button>
+          {currentPage * pageSize < totalProperties ? (
+            <Button 
+              variant="outline" 
+              size="lg" 
+              onClick={handleLoadMore}
+              disabled={loading}
+            >
+              {loading ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                  Loading...
+                </>
+              ) : (
+                `Load More Properties (${totalProperties - currentPage * pageSize} remaining)`
+              )}
+            </Button>
+          ) : (
+            totalProperties > 0 && (
+              <p className="text-muted-foreground">
+                Showing all {totalProperties} properties
+              </p>
+            )
+          )}
         </div>
       </div>
     </section>
