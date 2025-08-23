@@ -18,6 +18,9 @@ import {
   Eye
 } from 'lucide-react';
 import { MarketplaceSection } from '@/components/marketplace-section';
+import { RTTokenSection } from '@/components/rt-token-section';
+import { InvestmentProjectsSection } from '@/components/investment-projects-section';
+import { WalletSection } from '@/components/wallet-section';
 
 const InvestorDashboard = () => {
   const [user, setUser] = useState<User | null>(null);
@@ -258,7 +261,7 @@ const InvestorDashboard = () => {
         </div>
 
         <Tabs defaultValue="marketplace" className="w-full">
-          <TabsList className="grid w-full grid-cols-2">
+          <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="marketplace" className="flex items-center gap-2">
               <Eye className="h-4 w-4" />
               Marketplace
@@ -266,6 +269,18 @@ const InvestorDashboard = () => {
             <TabsTrigger value="portfolio" className="flex items-center gap-2">
               <PieChart className="h-4 w-4" />
               My Portfolio
+            </TabsTrigger>
+            <TabsTrigger value="rt-trading" className="flex items-center gap-2">
+              <TrendingUp className="h-4 w-4" />
+              RT Trading
+            </TabsTrigger>
+            <TabsTrigger value="projects" className="flex items-center gap-2">
+              <Building className="h-4 w-4" />
+              Projects
+            </TabsTrigger>
+            <TabsTrigger value="wallet" className="flex items-center gap-2">
+              <Wallet className="h-4 w-4" />
+              Wallet
             </TabsTrigger>
           </TabsList>
 
@@ -329,6 +344,18 @@ const InvestorDashboard = () => {
                 )}
               </CardContent>
             </Card>
+          </TabsContent>
+
+          <TabsContent value="rt-trading" className="mt-6">
+            <RTTokenSection />
+          </TabsContent>
+
+          <TabsContent value="projects" className="mt-6">
+            <InvestmentProjectsSection />
+          </TabsContent>
+
+          <TabsContent value="wallet" className="mt-6">
+            <WalletSection />
           </TabsContent>
         </Tabs>
       </main>
