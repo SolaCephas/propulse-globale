@@ -36,17 +36,14 @@ export function HeroSection() {
 
           {/* Main Headline */}
           <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold mb-6 bg-gradient-to-r from-foreground via-primary to-accent bg-clip-text text-transparent animate-slide-up">
-            Global Infrastructure.
+            Yes - The Future of
             <br />
-            <span className="text-primary">Multi-Asset Development.</span>
+            <span className="text-primary">Global Real Estate</span>
           </h1>
 
           {/* Subheadline */}
           <p className="text-xl md:text-2xl text-muted-foreground mb-8 max-w-3xl mx-auto animate-slide-up" style={{ animationDelay: '0.2s' }}>
-            Hybrid development platform combining 
-            <span className="text-accent font-semibold"> traditional VC</span>, 
-            <span className="text-primary font-semibold"> Islamic finance</span>, and 
-            <span className="text-success font-semibold"> blockchain tokenization</span> for global real estate and infrastructure projects.
+            Invest in premium real estate and infrastructure projects worldwide through traditional finance and blockchain tokenization. Access fractionalized assets with institutional-grade security.
           </p>
 
           {/* Key Statistics */}
