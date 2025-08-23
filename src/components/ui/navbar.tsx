@@ -23,9 +23,9 @@ export function Navbar({ className }: NavbarProps) {
           {/* Logo */}
           <Link to="/" className="flex items-center space-x-2">
             <div className="w-8 h-8 bg-gradient-primary rounded-lg flex items-center justify-center">
-              <span className="text-primary-foreground font-bold text-sm">RT</span>
+              <span className="text-primary-foreground font-bold text-sm">RG</span>
             </div>
-            <span className="font-bold text-xl text-foreground">RealToken</span>
+            <span className="font-bold text-xl text-foreground">REAM Global</span>
           </Link>
 
           {/* Desktop Navigation */}
@@ -33,24 +33,24 @@ export function Navbar({ className }: NavbarProps) {
             <Link to="/" className="text-foreground hover:text-primary transition-colors">
               Home
             </Link>
-            <button 
-              onClick={() => {
-                if (window.location.pathname === '/') {
-                  document.getElementById('marketplace')?.scrollIntoView({ behavior: 'smooth' });
-                } else {
-                  navigate('/?scrollTo=marketplace');
-                }
-              }}
-              className="text-foreground hover:text-primary transition-colors"
-            >
-              Marketplace
-            </button>
-            <Link to="/dashboard/investor" className="text-foreground hover:text-primary transition-colors">
-              Dashboard
-            </Link>
-            <Link to="/auth" className="text-foreground hover:text-primary transition-colors">
-              Login
-            </Link>
+              <button 
+                onClick={() => {
+                  if (window.location.pathname === '/') {
+                    document.getElementById('marketplace')?.scrollIntoView({ behavior: 'smooth' });
+                  } else {
+                    navigate('/?scrollTo=marketplace');
+                  }
+                }}
+                className="text-foreground hover:text-primary transition-colors"
+              >
+                Projects
+              </button>
+              <Link to="/dashboard/investor" className="text-foreground hover:text-primary transition-colors">
+                Portfolio
+              </Link>
+              <Link to="/auth" className="text-foreground hover:text-primary transition-colors">
+                Partners
+              </Link>
           </div>
 
           {/* Right Side Actions */}
@@ -110,13 +110,13 @@ export function Navbar({ className }: NavbarProps) {
                 }}
                 className="text-foreground hover:text-primary transition-colors py-2 text-left"
               >
-                Marketplace
+                Projects
               </button>
               <Link to="/dashboard/investor" className="text-foreground hover:text-primary transition-colors py-2" onClick={() => setIsMenuOpen(false)}>
-                Dashboard
+                Portfolio
               </Link>
               <Link to="/auth" className="text-foreground hover:text-primary transition-colors py-2" onClick={() => setIsMenuOpen(false)}>
-                Login
+                Partners
               </Link>
               <div className="pt-4 border-t border-border">
                 <Button 

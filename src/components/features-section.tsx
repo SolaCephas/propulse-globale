@@ -16,56 +16,56 @@ import {
 const features = [
   {
     icon: Shield,
-    title: 'Blockchain Security',
-    description: 'All transactions secured by Ethereum smart contracts with immutable ownership records.',
+    title: 'Institutional Development',
+    description: 'Direct development and third-party project partnerships with institutional-grade due diligence and risk assessment.',
     color: 'text-primary'
   },
   {
     icon: Zap,
-    title: 'Instant Liquidity',
-    description: 'Trade property tokens 24/7 on secondary markets with near-instant settlement.',
+    title: 'Multi-Funding Structure',
+    description: 'Hybrid financing through traditional VC, Islamic finance principles, and blockchain token sales.',
     color: 'text-accent'
   },
   {
     icon: Globe,
-    title: 'Global Access',
-    description: 'Invest in premium real estate worldwide from anywhere with just an internet connection.',
+    title: 'Global REIT Operations',
+    description: 'Worldwide real estate investment trust management with cross-border infrastructure development.',
     color: 'text-success'
   },
   {
     icon: PieChart,
-    title: 'Fractional Ownership',
-    description: 'Start investing with as little as $100 and build a diversified portfolio gradually.',
+    title: 'Asset Fractionalization',
+    description: 'Advanced tokenization enabling fractional ownership of large-scale infrastructure and development projects.',
     color: 'text-warning'
   },
   {
     icon: Lock,
-    title: 'Regulatory Compliance',
-    description: 'Fully compliant with securities regulations and KYC/AML requirements.',
+    title: 'REAM Blockchain',
+    description: 'Built on REAM protocol ensuring secure, transparent, and compliant real estate transactions.',
     color: 'text-primary'
   },
   {
     icon: TrendingUp,
-    title: 'Real-time Analytics',
-    description: 'Track performance, yields, and market trends with comprehensive dashboard analytics.',
+    title: 'Pre-Certified Projects',
+    description: 'Rigorous pre-certification and risk assessment process for all development opportunities.',
     color: 'text-accent'
   },
   {
     icon: Users,
-    title: 'Community Governance',
-    description: 'Token holders participate in property management decisions through DAO voting.',
+    title: 'Instant Global Access',
+    description: 'Worldwide investors can participate instantly in vetted infrastructure and real estate developments.',
     color: 'text-success'
   },
   {
     icon: MapPin,
-    title: 'Geospatial Intelligence',
-    description: 'Transparent property verification with integrated GIS mapping and location data.',
+    title: 'Infrastructure Focus',
+    description: 'Specialized in large-scale infrastructure development alongside traditional real estate projects.',
     color: 'text-warning'
   },
   {
     icon: Smartphone,
-    title: 'Mobile-First Design',
-    description: 'Manage your portfolio on-the-go with our responsive mobile interface.',
+    title: 'Exchange Platform',
+    description: 'Blockchain exchange functionality for seamless trading of real estate and infrastructure tokens.',
     color: 'text-primary'
   }
 ];
@@ -77,15 +77,15 @@ export function FeaturesSection() {
         {/* Section Header */}
         <div className="text-center mb-16">
           <Badge variant="outline" className="mb-4 px-4 py-2 bg-secondary/50 border-primary/30">
-            <Zap className="h-4 w-4 mr-2" />
-            Platform Features
+            <Globe className="h-4 w-4 mr-2" />
+            Development Capabilities
           </Badge>
           <h2 className="text-3xl md:text-4xl font-bold mb-6 text-foreground">
-            Why Choose RealToken?
+            Hybrid Development Platform
           </h2>
           <p className="text-xl text-muted-foreground max-w-3xl mx-auto">
-            Our blockchain-powered platform combines cutting-edge technology with traditional 
-            real estate expertise to deliver unprecedented investment opportunities.
+            Combining multinational developer expertise, global REIT operations, and blockchain exchange 
+            technology to revolutionize real estate and infrastructure development worldwide.
           </p>
         </div>
 
@@ -120,18 +120,18 @@ export function FeaturesSection() {
         <div className="text-center mt-16">
           <div className="bg-gradient-secondary rounded-2xl p-8 border border-border">
             <h3 className="text-2xl font-bold mb-4 text-foreground">
-              Ready to Start Investing?
+              Partner in Global Development
             </h3>
             <p className="text-muted-foreground mb-6 max-w-2xl mx-auto">
-              Join thousands of investors who are already building wealth through 
-              tokenized real estate on our platform.
+              Join institutional investors and developers in creating the future of 
+              real estate and infrastructure through our hybrid development platform.
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <button className="px-8 py-3 bg-gradient-primary text-primary-foreground rounded-lg font-semibold hover:shadow-glow hover:scale-105 transition-all duration-300">
-                Get Started Today
+                Explore Opportunities
               </button>
               <button className="px-8 py-3 border border-border text-foreground rounded-lg font-semibold hover:bg-secondary/50 transition-all duration-300">
-                Schedule Demo
+                Become a Partner
               </button>
             </div>
           </div>
