@@ -36,7 +36,7 @@ export function HeroSection() {
 
           {/* Main Headline */}
           <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold mb-6 bg-gradient-to-r from-foreground via-primary to-accent bg-clip-text text-transparent animate-slide-up">
-            Yes - The Future of
+            The Future of
             <br />
             <span className="text-primary">Global Real Estate</span>
           </h1>
