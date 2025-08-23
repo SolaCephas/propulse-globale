@@ -183,7 +183,7 @@ export type Database = {
           longitude: number | null
           owner_id: string
           professional_id: string | null
-          property_type: Database["public"]["Enums"]["property_type"]
+          property_type: string
           status: Database["public"]["Enums"]["property_status"]
           title: string
           tokenized_at: string | null
@@ -210,7 +210,7 @@ export type Database = {
           longitude?: number | null
           owner_id: string
           professional_id?: string | null
-          property_type: Database["public"]["Enums"]["property_type"]
+          property_type: string
           status?: Database["public"]["Enums"]["property_status"]
           title: string
           tokenized_at?: string | null
@@ -237,7 +237,7 @@ export type Database = {
           longitude?: number | null
           owner_id?: string
           professional_id?: string | null
-          property_type?: Database["public"]["Enums"]["property_type"]
+          property_type?: string
           status?: Database["public"]["Enums"]["property_status"]
           title?: string
           tokenized_at?: string | null
