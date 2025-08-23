@@ -14,6 +14,66 @@ export type Database = {
   }
   public: {
     Tables: {
+      investment_projects: {
+        Row: {
+          available_shares: number
+          created_at: string
+          current_funding: number | null
+          description: string | null
+          expected_roi: number | null
+          id: string
+          location: string
+          project_duration_months: number | null
+          project_type: string
+          property_type: string
+          prospectus_url: string | null
+          rt_price_per_share: number
+          status: string | null
+          target_funding: number
+          title: string
+          total_shares: number
+          updated_at: string
+        }
+        Insert: {
+          available_shares: number
+          created_at?: string
+          current_funding?: number | null
+          description?: string | null
+          expected_roi?: number | null
+          id?: string
+          location: string
+          project_duration_months?: number | null
+          project_type: string
+          property_type: string
+          prospectus_url?: string | null
+          rt_price_per_share: number
+          status?: string | null
+          target_funding: number
+          title: string
+          total_shares: number
+          updated_at?: string
+        }
+        Update: {
+          available_shares?: number
+          created_at?: string
+          current_funding?: number | null
+          description?: string | null
+          expected_roi?: number | null
+          id?: string
+          location?: string
+          project_duration_months?: number | null
+          project_type?: string
+          property_type?: string
+          prospectus_url?: string | null
+          rt_price_per_share?: number
+          status?: string | null
+          target_funding?: number
+          title?: string
+          total_shares?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       investments: {
         Row: {
           id: string
@@ -71,6 +131,30 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      platform_fees: {
+        Row: {
+          amount_usd: number
+          collected_at: string
+          fee_type: string
+          id: string
+          source_transaction_id: string | null
+        }
+        Insert: {
+          amount_usd: number
+          collected_at?: string
+          fee_type: string
+          id?: string
+          source_transaction_id?: string | null
+        }
+        Update: {
+          amount_usd?: number
+          collected_at?: string
+          fee_type?: string
+          id?: string
+          source_transaction_id?: string | null
+        }
+        Relationships: []
       }
       professional_validations: {
         Row: {
@@ -164,6 +248,44 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
+      }
+      project_investments: {
+        Row: {
+          id: string
+          investor_id: string
+          project_id: string | null
+          purchase_price_per_share: number
+          purchased_at: string
+          rt_amount: number
+          shares_purchased: number
+        }
+        Insert: {
+          id?: string
+          investor_id: string
+          project_id?: string | null
+          purchase_price_per_share: number
+          purchased_at?: string
+          rt_amount: number
+          shares_purchased: number
+        }
+        Update: {
+          id?: string
+          investor_id?: string
+          project_id?: string | null
+          purchase_price_per_share?: number
+          purchased_at?: string
+          rt_amount?: number
+          shares_purchased?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_investments_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "investment_projects"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       properties: {
         Row: {
@@ -314,6 +436,75 @@ export type Database = {
           },
         ]
       }
+      rt_token_metrics: {
+        Row: {
+          circulating_supply: number | null
+          current_price_usd: number | null
+          id: string
+          market_cap_usd: number | null
+          platform_revenue: number | null
+          total_platform_value: number | null
+          total_supply: number | null
+          updated_at: string
+        }
+        Insert: {
+          circulating_supply?: number | null
+          current_price_usd?: number | null
+          id?: string
+          market_cap_usd?: number | null
+          platform_revenue?: number | null
+          total_platform_value?: number | null
+          total_supply?: number | null
+          updated_at?: string
+        }
+        Update: {
+          circulating_supply?: number | null
+          current_price_usd?: number | null
+          id?: string
+          market_cap_usd?: number | null
+          platform_revenue?: number | null
+          total_platform_value?: number | null
+          total_supply?: number | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      rt_trades: {
+        Row: {
+          buyer_id: string | null
+          executed_at: string
+          id: string
+          platform_fee: number | null
+          price_per_rt: number
+          rt_amount: number
+          seller_id: string | null
+          total_usd: number
+          trade_type: string
+        }
+        Insert: {
+          buyer_id?: string | null
+          executed_at?: string
+          id?: string
+          platform_fee?: number | null
+          price_per_rt: number
+          rt_amount: number
+          seller_id?: string | null
+          total_usd: number
+          trade_type: string
+        }
+        Update: {
+          buyer_id?: string | null
+          executed_at?: string
+          id?: string
+          platform_fee?: number | null
+          price_per_rt?: number
+          rt_amount?: number
+          seller_id?: string | null
+          total_usd?: number
+          trade_type?: string
+        }
+        Relationships: []
+      }
       transactions: {
         Row: {
           amount: number
@@ -440,6 +631,36 @@ export type Database = {
             referencedColumns: ["user_id"]
           },
         ]
+      }
+      wallets: {
+        Row: {
+          balance_rt: number | null
+          balance_usd: number | null
+          created_at: string
+          id: string
+          updated_at: string
+          user_id: string | null
+          wallet_type: string
+        }
+        Insert: {
+          balance_rt?: number | null
+          balance_usd?: number | null
+          created_at?: string
+          id?: string
+          updated_at?: string
+          user_id?: string | null
+          wallet_type?: string
+        }
+        Update: {
+          balance_rt?: number | null
+          balance_usd?: number | null
+          created_at?: string
+          id?: string
+          updated_at?: string
+          user_id?: string | null
+          wallet_type?: string
+        }
+        Relationships: []
       }
     }
     Views: {
