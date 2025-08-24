@@ -121,15 +121,54 @@ const Auth = () => {
     setLoading(true);
 
     try {
-      // Admin login with predefined credentials
+      // Check if current user is already logged in as admin
+      const { data: { user: currentUser } } = await supabase.auth.getUser();
+      
+      if (currentUser) {
+        // Grant admin role to current user
+        await supabase.from('user_roles').upsert({
+          user_id: currentUser.id,
+          role: 'admin'
+        });
+
+        toast({
+          title: "Admin access granted!",
+          description: "You now have admin privileges.",
+        });
+        
+        // Redirect to admin dashboard
+        navigate('/dashboard/admin');
+        return;
+      }
+
+      // If no current user, try to sign them in with their email
+      if (!email) {
+        toast({
+          title: "Email required",
+          description: "Please enter your email address first.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      // For development, we'll assume password is the one they entered
+      if (!password) {
+        toast({
+          title: "Password required", 
+          description: "Please enter your password.",
+          variant: "destructive",
+        });
+        return;
+      }
+
       const { error } = await supabase.auth.signInWithPassword({
-        email: 'admin@ream.dev',
-        password: 'admin123',
+        email,
+        password,
       });
 
       if (error) throw error;
 
-      // Ensure admin role is set
+      // Grant admin role after successful login
       const { data: { user } } = await supabase.auth.getUser();
       if (user) {
         await supabase.from('user_roles').upsert({
@@ -349,7 +388,8 @@ const Auth = () => {
               {showAdminLogin && (
                 <form onSubmit={handleAdminSignIn} className="space-y-2">
                   <div className="text-xs text-muted-foreground text-center">
-                    Development Admin Access
+                    Development Admin Access<br/>
+                    Enter your credentials above, then click below to grant admin access
                   </div>
                   <Button 
                     type="submit" 
@@ -357,7 +397,7 @@ const Auth = () => {
                     className="w-full" 
                     disabled={loading}
                   >
-                    {loading ? "Signing in..." : "Login as Admin"}
+                    {loading ? "Granting access..." : "Grant Admin Access"}
                   </Button>
                 </form>
               )}
