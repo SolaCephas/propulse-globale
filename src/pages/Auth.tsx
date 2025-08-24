@@ -10,7 +10,15 @@ import { Badge } from '@/components/ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { User, Session } from '@supabase/supabase-js';
-import { Building, ArrowLeft, UserPlus, LogIn } from 'lucide-react';
+import { 
+  Building, 
+  ArrowLeft, 
+  UserPlus, 
+  LogIn, 
+  Mail, 
+  KeyRound,
+  RefreshCw
+} from 'lucide-react';
 
 const Auth = () => {
   const [user, setUser] = useState<User | null>(null);
@@ -21,6 +29,8 @@ const Auth = () => {
   const [fullName, setFullName] = useState('');
   const [selectedRole, setSelectedRole] = useState<'investor' | 'professional' | 'owner' | 'admin'>('investor');
   const [showAdminLogin, setShowAdminLogin] = useState(false);
+  const [showForgotPassword, setShowForgotPassword] = useState(false);
+  const [resetEmail, setResetEmail] = useState('');
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -192,6 +202,76 @@ const Auth = () => {
     }
   };
 
+  const handleForgotPassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+
+    try {
+      const emailToReset = resetEmail || email;
+      if (!emailToReset) {
+        toast({
+          title: "Email required",
+          description: "Please enter your email address.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      const { error } = await supabase.auth.resetPasswordForEmail(emailToReset, {
+        redirectTo: `${window.location.origin}/auth?reset=true`,
+      });
+
+      if (error) throw error;
+
+      toast({
+        title: "Password reset sent!",
+        description: "Check your email for a password reset link.",
+      });
+      
+      setShowForgotPassword(false);
+      setResetEmail('');
+    } catch (error: any) {
+      toast({
+        title: "Reset failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleResendVerification = async () => {
+    try {
+      if (!email) {
+        toast({
+          title: "Email required",
+          description: "Please enter your email address first.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      const { error } = await supabase.auth.resend({
+        type: 'signup',
+        email: email,
+      });
+
+      if (error) throw error;
+
+      toast({
+        title: "Verification email sent!",
+        description: "Check your email for a verification link.",
+      });
+    } catch (error: any) {
+      toast({
+        title: "Resend failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    }
+  };
+
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -300,6 +380,17 @@ const Auth = () => {
                   <Button type="submit" className="w-full" disabled={loading}>
                     {loading ? "Signing in..." : "Sign In"}
                   </Button>
+                  
+                  <div className="text-center">
+                    <Button 
+                      type="button"
+                      variant="link" 
+                      className="text-sm"
+                      onClick={() => setShowForgotPassword(true)}
+                    >
+                      Forgot your password?
+                    </Button>
+                  </div>
                 </form>
               </TabsContent>
 
@@ -372,9 +463,58 @@ const Auth = () => {
                   <Button type="submit" className="w-full" disabled={loading}>
                     {loading ? "Creating account..." : "Create Account"}
                   </Button>
+                  
+                  <div className="text-center">
+                    <Button 
+                      type="button"
+                      variant="link" 
+                      className="text-sm"
+                      onClick={handleResendVerification}
+                      disabled={loading}
+                    >
+                      <RefreshCw className="h-4 w-4 mr-2" />
+                      Resend verification email
+                    </Button>
+                  </div>
                 </form>
               </TabsContent>
             </Tabs>
+
+            {/* Forgot Password Modal */}
+            {showForgotPassword && (
+              <div className="mt-6 p-4 border border-border rounded-lg bg-card/50">
+                <form onSubmit={handleForgotPassword} className="space-y-4">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-lg font-medium">Reset Password</h3>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setShowForgotPassword(false)}
+                    >
+                      ✕
+                    </Button>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Label htmlFor="reset-email">Email Address</Label>
+                    <Input
+                      id="reset-email"
+                      type="email"
+                      placeholder="Enter your email"
+                      value={resetEmail}
+                      onChange={(e) => setResetEmail(e.target.value)}
+                      disabled={loading}
+                    />
+                  </div>
+                  
+                  <Button type="submit" className="w-full" disabled={loading}>
+                    <Mail className="h-4 w-4 mr-2" />
+                    {loading ? "Sending reset link..." : "Send Reset Link"}
+                  </Button>
+                </form>
+              </div>
+            )}
 
             <div className="mt-6 pt-4 border-t border-border space-y-2">
               <Button 
@@ -397,6 +537,7 @@ const Auth = () => {
                     className="w-full" 
                     disabled={loading}
                   >
+                    <KeyRound className="h-4 w-4 mr-2" />
                     {loading ? "Granting access..." : "Grant Admin Access"}
                   </Button>
                 </form>
