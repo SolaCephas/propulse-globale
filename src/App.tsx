@@ -8,6 +8,7 @@ import Auth from "./pages/Auth";
 import InvestorDashboard from "./pages/InvestorDashboard";
 import ProfessionalDashboard from "./pages/ProfessionalDashboard";
 import OwnerDashboard from "./pages/OwnerDashboard";
+import AdminDashboard from "./pages/AdminDashboard";
 import PropertyDetail from "./pages/PropertyDetail";
 import { PortfolioHoldings } from "./pages/PortfolioHoldings";
 import NotFound from "./pages/NotFound";
@@ -27,6 +28,7 @@ const App = () => (
           <Route path="/dashboard/investor" element={<InvestorDashboard />} />
           <Route path="/dashboard/professional" element={<ProfessionalDashboard />} />
           <Route path="/dashboard/owner" element={<OwnerDashboard />} />
+          <Route path="/dashboard/admin" element={<AdminDashboard />} />
           <Route path="/portfolio" element={<PortfolioHoldings />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />

@@ -19,7 +19,8 @@ const Auth = () => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
-  const [selectedRole, setSelectedRole] = useState<'investor' | 'professional' | 'owner'>('investor');
+  const [selectedRole, setSelectedRole] = useState<'investor' | 'professional' | 'owner' | 'admin'>('investor');
+  const [showAdminLogin, setShowAdminLogin] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -68,6 +69,9 @@ const Auth = () => {
 
       const role = data?.role;
       switch (role) {
+        case 'admin':
+          navigate('/dashboard/admin');
+          break;
         case 'professional':
           navigate('/dashboard/professional');
           break;
@@ -104,6 +108,43 @@ const Auth = () => {
     } catch (error: any) {
       toast({
         title: "Sign in failed",
+        description: error.message,
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleAdminSignIn = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+
+    try {
+      // Admin login with predefined credentials
+      const { error } = await supabase.auth.signInWithPassword({
+        email: 'admin@ream.dev',
+        password: 'admin123',
+      });
+
+      if (error) throw error;
+
+      // Ensure admin role is set
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        await supabase.from('user_roles').upsert({
+          user_id: user.id,
+          role: 'admin'
+        });
+      }
+
+      toast({
+        title: "Admin access granted!",
+        description: "Welcome to the admin dashboard.",
+      });
+    } catch (error: any) {
+      toast({
+        title: "Admin sign in failed",
         description: error.message,
         variant: "destructive",
       });
@@ -263,7 +304,7 @@ const Auth = () => {
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="role-select">Account Type</Label>
-                    <Select value={selectedRole} onValueChange={(value: 'investor' | 'professional' | 'owner') => setSelectedRole(value)}>
+                    <Select value={selectedRole} onValueChange={(value: 'investor' | 'professional' | 'owner' | 'admin') => setSelectedRole(value)}>
                       <SelectTrigger>
                         <SelectValue placeholder="Select your role" />
                       </SelectTrigger>
@@ -296,7 +337,31 @@ const Auth = () => {
               </TabsContent>
             </Tabs>
 
-            <div className="mt-6 pt-4 border-t border-border">
+            <div className="mt-6 pt-4 border-t border-border space-y-2">
+              <Button 
+                variant="ghost" 
+                onClick={() => setShowAdminLogin(!showAdminLogin)}
+                className="w-full text-xs text-muted-foreground"
+              >
+                {showAdminLogin ? 'Hide' : 'Show'} Admin Login (Dev)
+              </Button>
+              
+              {showAdminLogin && (
+                <form onSubmit={handleAdminSignIn} className="space-y-2">
+                  <div className="text-xs text-muted-foreground text-center">
+                    Development Admin Access
+                  </div>
+                  <Button 
+                    type="submit" 
+                    variant="outline" 
+                    className="w-full" 
+                    disabled={loading}
+                  >
+                    {loading ? "Signing in..." : "Login as Admin"}
+                  </Button>
+                </form>
+              )}
+              
               <Button 
                 variant="ghost" 
                 onClick={() => navigate('/')}
