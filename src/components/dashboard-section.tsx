@@ -1,4 +1,5 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
@@ -51,6 +52,7 @@ const portfolioData: PortfolioItem[] = [
 ];
 
 export function DashboardSection() {
+  const navigate = useNavigate();
   const totalValue = portfolioData.reduce((sum, item) => sum + item.value, 0);
   const totalTokens = portfolioData.reduce((sum, item) => sum + item.tokens, 0);
   const avgReturn = portfolioData.reduce((sum, item) => sum + item.return, 0) / portfolioData.length;
@@ -164,7 +166,11 @@ export function DashboardSection() {
               <CardHeader>
                 <CardTitle className="flex items-center justify-between">
                   <span>Portfolio Holdings</span>
-                  <Button variant="outline" size="sm">
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => navigate('/portfolio')}
+                  >
                     View All
                   </Button>
                 </CardTitle>
@@ -172,9 +178,13 @@ export function DashboardSection() {
               <CardContent>
                 <div className="space-y-4">
                   {portfolioData.map((item) => (
-                    <div key={item.id} className="flex items-center justify-between p-4 bg-secondary/30 rounded-lg hover:bg-secondary/50 transition-colors">
+                    <div 
+                      key={item.id} 
+                      className="flex items-center justify-between p-4 bg-secondary/30 rounded-lg hover:bg-secondary/50 transition-colors cursor-pointer"
+                      onClick={() => navigate(`/property/${item.id}`)}
+                    >
                       <div className="flex-1">
-                        <h4 className="font-semibold text-foreground">{item.property}</h4>
+                        <h4 className="font-semibold text-foreground hover:text-primary transition-colors">{item.property}</h4>
                         <p className="text-sm text-muted-foreground">{item.tokens} tokens</p>
                       </div>
                       <div className="text-right">
