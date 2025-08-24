@@ -1,4 +1,5 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardHeader } from './ui/card';
 import { Button } from './ui/button';
 import { Badge } from './ui/badge';
@@ -19,6 +20,7 @@ interface PropertyCardProps {
 }
 
 export function PropertyCard({
+  id,
   title,
   location,
   image,
@@ -30,6 +32,7 @@ export function PropertyCard({
   propertyType,
   status
 }: PropertyCardProps) {
+  const navigate = useNavigate();
   const progressPercentage = ((totalTokens - availableTokens) / totalTokens) * 100;
   
   const getStatusColor = (status: string) => {
@@ -41,8 +44,17 @@ export function PropertyCard({
     }
   };
 
+  const handleCardClick = () => {
+    if (status === 'active' || status === 'sold') {
+      navigate(`/property/${id}`);
+    }
+  };
+
   return (
-    <Card className="group overflow-hidden border border-border bg-card hover:shadow-card transition-all duration-300 hover:scale-[1.02]">
+    <Card 
+      className="group overflow-hidden border border-border bg-card hover:shadow-card transition-all duration-300 hover:scale-[1.02] cursor-pointer" 
+      onClick={handleCardClick}
+    >
       {/* Property Image */}
       <div className="relative h-48 overflow-hidden">
         <img 
@@ -132,10 +144,18 @@ export function PropertyCard({
             variant="default" 
             className="flex-1"
             disabled={status === 'sold'}
+            onClick={(e) => {
+              e.stopPropagation();
+              handleCardClick();
+            }}
           >
-            {status === 'sold' ? 'Sold Out' : status === 'upcoming' ? 'Coming Soon' : 'Invest Now'}
+            {status === 'sold' ? 'View Details' : status === 'upcoming' ? 'View Details' : 'View & Invest'}
           </Button>
-          <Button variant="outline" size="icon">
+          <Button 
+            variant="outline" 
+            size="icon"
+            onClick={(e) => e.stopPropagation()}
+          >
             <Users className="h-4 w-4" />
           </Button>
         </div>

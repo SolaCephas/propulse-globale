@@ -8,6 +8,7 @@ import Auth from "./pages/Auth";
 import InvestorDashboard from "./pages/InvestorDashboard";
 import ProfessionalDashboard from "./pages/ProfessionalDashboard";
 import OwnerDashboard from "./pages/OwnerDashboard";
+import PropertyDetail from "./pages/PropertyDetail";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -21,6 +22,7 @@ const App = () => (
         <Routes>
           <Route path="/" element={<Index />} />
           <Route path="/auth" element={<Auth />} />
+          <Route path="/property/:id" element={<PropertyDetail />} />
           <Route path="/dashboard/investor" element={<InvestorDashboard />} />
           <Route path="/dashboard/professional" element={<ProfessionalDashboard />} />
           <Route path="/dashboard/owner" element={<OwnerDashboard />} />
