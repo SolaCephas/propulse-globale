@@ -709,7 +709,7 @@ export type Database = {
         | "token_sale"
         | "withdrawal"
         | "deposit"
-      user_role: "owner" | "investor" | "professional"
+      user_role: "owner" | "investor" | "professional" | "admin"
       validation_status: "pending" | "approved" | "rejected"
       verification_status: "pending" | "verified" | "rejected"
     }
@@ -871,7 +871,7 @@ export const Constants = {
         "withdrawal",
         "deposit",
       ],
-      user_role: ["owner", "investor", "professional"],
+      user_role: ["owner", "investor", "professional", "admin"],
       validation_status: ["pending", "approved", "rejected"],
       verification_status: ["pending", "verified", "rejected"],
     },
