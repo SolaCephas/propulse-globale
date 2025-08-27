@@ -4,7 +4,7 @@ import { HeroSection } from '@/components/hero-section';
 import { MarketplaceSection } from '@/components/marketplace-section';
 import { DashboardSection } from '@/components/dashboard-section';
 import { FeaturesSection } from '@/components/features-section';
-import { PlatformCapabilities } from '@/components/platform-capabilities';
+import { PlatformCapabilities as Capabilities } from '@/components/platform-capabilities';
 
 const Index = () => {
   return (
@@ -14,7 +14,7 @@ const Index = () => {
       <HeroSection />
       <DashboardSection />
       <MarketplaceSection />
-      <PlatformCapabilities />
+      <Capabilities />
       <FeaturesSection />
       </main>
     </div>
