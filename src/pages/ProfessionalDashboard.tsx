@@ -19,6 +19,7 @@ import {
 import { PropertyValidationForm } from '@/components/property-validation-form';
 import { DocumentUploadForm } from '@/components/document-upload-form';
 import { ValidationsList } from '@/components/validations-list';
+import { REAMProfessionalDashboard } from '@/components/ream-professional-dashboard';
 
 const ProfessionalDashboard = () => {
   const [user, setUser] = useState<User | null>(null);
@@ -187,11 +188,15 @@ const ProfessionalDashboard = () => {
           </p>
         </div>
 
-        <Tabs defaultValue="validations" className="w-full">
-          <TabsList className="grid w-full grid-cols-3">
+        <Tabs defaultValue="ream" className="w-full">
+          <TabsList className="grid w-full grid-cols-4">
+            <TabsTrigger value="ream" className="flex items-center gap-2">
+              <Building className="h-4 w-4" />
+              REAM Protocol
+            </TabsTrigger>
             <TabsTrigger value="validations" className="flex items-center gap-2">
               <ClipboardCheck className="h-4 w-4" />
-              Property Validations
+              Legacy Validations
             </TabsTrigger>
             <TabsTrigger value="new-validation" className="flex items-center gap-2">
               <FileCheck className="h-4 w-4" />
@@ -202,6 +207,10 @@ const ProfessionalDashboard = () => {
               Documents
             </TabsTrigger>
           </TabsList>
+
+          <TabsContent value="ream" className="mt-6">
+            <REAMProfessionalDashboard />
+          </TabsContent>
 
           <TabsContent value="validations" className="mt-6">
             <Card>
