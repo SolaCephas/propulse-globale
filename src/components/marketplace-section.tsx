@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { PropertyCard } from './property-card';
+import { ListedPropertyCard } from './listed-property-card';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Badge } from './ui/badge';
@@ -20,7 +21,14 @@ interface PropertyData {
   annualReturn: number;
   propertyValue: number;
   propertyType: string;
-  status: 'active' | 'sold' | 'upcoming';
+  status: 'active' | 'sold' | 'upcoming' | 'listed';
+  description?: string;
+  estimatedValue?: number;
+  completionPercentage?: number;
+  externalListingUrl?: string;
+  externalListingPlatform?: string;
+  listedSince?: string;
+  interestCount?: number;
 }
 
 const defaultImages = [property1, property2, property3];
@@ -45,7 +53,7 @@ export function MarketplaceSection() {
       const { data: propertiesData, error, count } = await supabase
         .from('properties')
         .select('*', { count: 'exact' })
-        .in('status', ['verified', 'tokenized'])
+        .in('status', ['verified', 'tokenized', 'listed'])
         .range(offset, offset + pageSize - 1)
         .order('created_at', { ascending: false });
 
@@ -77,6 +85,17 @@ export function MarketplaceSection() {
       const transformedProperties: PropertyData[] = propertiesData?.map((property, index) => {
         // Find the token for this property
         const token = tokensData.find(t => t.property_id === property.id);
+        
+        // Determine status based on property status and token availability
+        let status: 'active' | 'sold' | 'upcoming' | 'listed' = 'upcoming';
+        if (property.status === 'listed') {
+          status = 'listed';
+        } else if (token && token.available_supply > 0) {
+          status = 'active';
+        } else if (token) {
+          status = 'sold';
+        }
+        
         return {
           id: property.id,
           title: property.title,
@@ -88,7 +107,14 @@ export function MarketplaceSection() {
           annualReturn: Math.random() * 5 + 6, // Random 6-11% return
           propertyValue: property.validated_value || property.estimated_value || 1000000,
           propertyType: property.property_type,
-          status: (token && token.available_supply > 0) ? 'active' : 'sold'
+          status,
+          description: property.description,
+          estimatedValue: property.estimated_value,
+          completionPercentage: property.completion_percentage || 0,
+          externalListingUrl: property.external_listing_url,
+          externalListingPlatform: property.external_listing_platform,
+          listedSince: property.listed_since,
+          interestCount: property.pre_tokenization_interest_count || 0,
         } as PropertyData;
       }) || [];
 
@@ -182,6 +208,13 @@ export function MarketplaceSection() {
               >
                 Available
               </Button>
+              <Button
+                variant={selectedFilter === 'listed' ? 'default' : 'outline'}
+                size="sm"
+                onClick={() => setSelectedFilter('listed')}
+              >
+                Listed (Pre-Token)
+              </Button>
               <Button variant="outline" size="sm">
                 <SlidersHorizontal className="h-4 w-4 mr-1" />
                 More Filters
@@ -219,10 +252,38 @@ export function MarketplaceSection() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12 justify-items-center">
             {filteredProperties.map((property) => (
-              <PropertyCard
-                key={property.id}
-                {...property}
-              />
+              property.status === 'listed' ? (
+                <ListedPropertyCard
+                  key={property.id}
+                  id={property.id}
+                  title={property.title}
+                  location={property.location}
+                  description={property.description}
+                  image={property.image}
+                  estimatedValue={property.estimatedValue}
+                  completionPercentage={property.completionPercentage || 0}
+                  externalListingUrl={property.externalListingUrl}
+                  externalListingPlatform={property.externalListingPlatform}
+                  listedSince={property.listedSince || new Date().toISOString()}
+                  interestCount={property.interestCount || 0}
+                  propertyType={property.propertyType}
+                />
+              ) : (
+                <PropertyCard
+                  key={property.id}
+                  id={property.id}
+                  title={property.title}
+                  location={property.location}
+                  image={property.image}
+                  tokenPrice={property.tokenPrice}
+                  totalTokens={property.totalTokens}
+                  availableTokens={property.availableTokens}
+                  annualReturn={property.annualReturn}
+                  propertyValue={property.propertyValue}
+                  propertyType={property.propertyType}
+                  status={property.status === 'active' ? 'active' : property.status === 'sold' ? 'sold' : 'upcoming'}
+                />
+              )
             ))}
             {filteredProperties.length === 0 && !loading && (
               <div className="col-span-full text-center py-12">

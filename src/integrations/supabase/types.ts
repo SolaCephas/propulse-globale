@@ -294,18 +294,23 @@ export type Database = {
           bedrooms: number | null
           built_area: number | null
           city: string
+          completion_percentage: number | null
           country: string
           created_at: string
           description: string | null
           documents: string[] | null
           estimated_value: number | null
+          external_listing_platform: string | null
+          external_listing_url: string | null
           geo: Json | null
           id: string
           images: string[] | null
           latitude: number | null
           legal_description: string | null
+          listed_since: string | null
           longitude: number | null
           owner_id: string
+          pre_tokenization_interest_count: number | null
           professional_id: string | null
           property_type: string
           status: Database["public"]["Enums"]["property_status"]
@@ -324,18 +329,23 @@ export type Database = {
           bedrooms?: number | null
           built_area?: number | null
           city: string
+          completion_percentage?: number | null
           country: string
           created_at?: string
           description?: string | null
           documents?: string[] | null
           estimated_value?: number | null
+          external_listing_platform?: string | null
+          external_listing_url?: string | null
           geo?: Json | null
           id?: string
           images?: string[] | null
           latitude?: number | null
           legal_description?: string | null
+          listed_since?: string | null
           longitude?: number | null
           owner_id: string
+          pre_tokenization_interest_count?: number | null
           professional_id?: string | null
           property_type: string
           status?: Database["public"]["Enums"]["property_status"]
@@ -354,18 +364,23 @@ export type Database = {
           bedrooms?: number | null
           built_area?: number | null
           city?: string
+          completion_percentage?: number | null
           country?: string
           created_at?: string
           description?: string | null
           documents?: string[] | null
           estimated_value?: number | null
+          external_listing_platform?: string | null
+          external_listing_url?: string | null
           geo?: Json | null
           id?: string
           images?: string[] | null
           latitude?: number | null
           legal_description?: string | null
+          listed_since?: string | null
           longitude?: number | null
           owner_id?: string
+          pre_tokenization_interest_count?: number | null
           professional_id?: string | null
           property_type?: string
           status?: Database["public"]["Enums"]["property_status"]
@@ -392,6 +407,47 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      property_interest: {
+        Row: {
+          anonymous: boolean | null
+          created_at: string | null
+          id: string
+          interest_type: string
+          message: string | null
+          pre_bid_amount: number | null
+          property_id: string
+          user_id: string
+        }
+        Insert: {
+          anonymous?: boolean | null
+          created_at?: string | null
+          id?: string
+          interest_type: string
+          message?: string | null
+          pre_bid_amount?: number | null
+          property_id: string
+          user_id: string
+        }
+        Update: {
+          anonymous?: boolean | null
+          created_at?: string | null
+          id?: string
+          interest_type?: string
+          message?: string | null
+          pre_bid_amount?: number | null
+          property_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "property_interest_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
           },
         ]
       }
