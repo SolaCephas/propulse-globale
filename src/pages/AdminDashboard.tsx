@@ -7,6 +7,11 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { User, Session } from '@supabase/supabase-js';
+import { EnhancedWalletSection } from '@/components/enhanced-wallet-section';
+import { DashboardSection } from '@/components/dashboard-section';
+import { MarketplaceSection } from '@/components/marketplace-section';
+import { WalletTransactions } from '@/components/wallet-transactions';
+import { WalletCreditUtility } from '@/components/wallet-credit-utility';
 import { 
   Building, 
   Users, 
@@ -16,7 +21,11 @@ import {
   Eye,
   Settings,
   BarChart3,
-  TrendingUp
+  TrendingUp,
+  Wallet,
+  Home,
+  Store,
+  CreditCard
 } from 'lucide-react';
 
 interface UserProfile {
@@ -314,15 +323,87 @@ const AdminDashboard = () => {
           </Card>
         </div>
 
-        {/* Detailed Views */}
-        <Tabs defaultValue="users" className="space-y-6">
-          <TabsList>
-            <TabsTrigger value="users">Users Management</TabsTrigger>
-            <TabsTrigger value="properties">Properties Overview</TabsTrigger>
-            <TabsTrigger value="system">System Settings</TabsTrigger>
+        {/* Admin Interface Tabs - Color Coded */}
+        <Tabs defaultValue="dashboard" className="space-y-6">
+          <TabsList className="grid w-full grid-cols-6">
+            <TabsTrigger value="dashboard" className="data-[state=active]:bg-green-100 data-[state=active]:text-green-800">
+              <Home className="h-4 w-4 mr-2" />
+              Owner Dashboard
+            </TabsTrigger>
+            <TabsTrigger value="marketplace" className="data-[state=active]:bg-blue-100 data-[state=active]:text-blue-800">
+              <Store className="h-4 w-4 mr-2" />
+              Investor Marketplace
+            </TabsTrigger>
+            <TabsTrigger value="wallet" className="data-[state=active]:bg-purple-100 data-[state=active]:text-purple-800">
+              <Wallet className="h-4 w-4 mr-2" />
+              Enhanced Wallet
+            </TabsTrigger>
+            <TabsTrigger value="transactions" className="data-[state=active]:bg-yellow-100 data-[state=active]:text-yellow-800">
+              <CreditCard className="h-4 w-4 mr-2" />
+              Wallet Actions
+            </TabsTrigger>
+            <TabsTrigger value="users" className="data-[state=active]:bg-red-100 data-[state=active]:text-red-800">
+              <Users className="h-4 w-4 mr-2" />
+              Users Management
+            </TabsTrigger>
+            <TabsTrigger value="system" className="data-[state=active]:bg-gray-100 data-[state=active]:text-gray-800">
+              <Settings className="h-4 w-4 mr-2" />
+              System Settings
+            </TabsTrigger>
           </TabsList>
 
+          <TabsContent value="dashboard" className="space-y-4">
+            <div className="bg-green-50 border border-green-200 rounded-lg p-4 mb-4">
+              <div className="flex items-center mb-2">
+                <div className="w-3 h-3 bg-green-500 rounded-full mr-2"></div>
+                <span className="font-semibold text-green-800">Owner Dashboard Interface</span>
+              </div>
+              <p className="text-sm text-green-700">Property management and ownership features</p>
+            </div>
+            <DashboardSection />
+          </TabsContent>
+
+          <TabsContent value="marketplace" className="space-y-4">
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-4">
+              <div className="flex items-center mb-2">
+                <div className="w-3 h-3 bg-blue-500 rounded-full mr-2"></div>
+                <span className="font-semibold text-blue-800">Investor Marketplace Interface</span>
+              </div>
+              <p className="text-sm text-blue-700">Investment opportunities and marketplace features</p>
+            </div>
+            <MarketplaceSection />
+          </TabsContent>
+
+          <TabsContent value="wallet" className="space-y-4">
+            <div className="bg-purple-50 border border-purple-200 rounded-lg p-4 mb-4">
+              <div className="flex items-center mb-2">
+                <div className="w-3 h-3 bg-purple-500 rounded-full mr-2"></div>
+                <span className="font-semibold text-purple-800">Enhanced Wallet Interface</span>
+              </div>
+              <p className="text-sm text-purple-700">Portfolio management and wallet features with demo bonus system</p>
+            </div>
+            <EnhancedWalletSection userRole="admin" roleColor="bg-red-100 text-red-800" />
+          </TabsContent>
+
+          <TabsContent value="transactions" className="space-y-4">
+            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-4">
+              <div className="flex items-center mb-2">
+                <div className="w-3 h-3 bg-yellow-500 rounded-full mr-2"></div>
+                <span className="font-semibold text-yellow-800">Wallet Transactions Interface</span>
+              </div>
+              <p className="text-sm text-yellow-700">P2P transfers, trading, deposits and withdrawals</p>
+            </div>
+            <WalletTransactions />
+          </TabsContent>
+
           <TabsContent value="users" className="space-y-4">
+            <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-4">
+              <div className="flex items-center mb-2">
+                <div className="w-3 h-3 bg-red-500 rounded-full mr-2"></div>
+                <span className="font-semibold text-red-800">Admin Users Management</span>
+              </div>
+              <p className="text-sm text-red-700">Administrative control over user accounts and roles</p>
+            </div>
             <Card>
               <CardHeader>
                 <CardTitle>All Users</CardTitle>
@@ -399,6 +480,15 @@ const AdminDashboard = () => {
           </TabsContent>
 
           <TabsContent value="system" className="space-y-4">
+            <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 mb-4">
+              <div className="flex items-center mb-2">
+                <div className="w-3 h-3 bg-gray-500 rounded-full mr-2"></div>
+                <span className="font-semibold text-gray-800">System Settings Interface</span>
+              </div>
+              <p className="text-sm text-gray-700">Platform configuration and administrative tools</p>
+            </div>
+            <WalletCreditUtility onCreditComplete={() => toast({ title: "Wallet credits updated", description: "All eligible users have been credited with portfolio bonuses." })} />
+            
             <Card>
               <CardHeader>
                 <CardTitle>System Settings</CardTitle>
