@@ -299,15 +299,18 @@ export type Database = {
           description: string | null
           documents: string[] | null
           estimated_value: number | null
+          geo: Json | null
           id: string
           images: string[] | null
           latitude: number | null
+          legal_description: string | null
           longitude: number | null
           owner_id: string
           professional_id: string | null
           property_type: string
           status: Database["public"]["Enums"]["property_status"]
           title: string
+          title_number: string | null
           tokenized_at: string | null
           total_area: number | null
           updated_at: string
@@ -326,15 +329,18 @@ export type Database = {
           description?: string | null
           documents?: string[] | null
           estimated_value?: number | null
+          geo?: Json | null
           id?: string
           images?: string[] | null
           latitude?: number | null
+          legal_description?: string | null
           longitude?: number | null
           owner_id: string
           professional_id?: string | null
           property_type: string
           status?: Database["public"]["Enums"]["property_status"]
           title: string
+          title_number?: string | null
           tokenized_at?: string | null
           total_area?: number | null
           updated_at?: string
@@ -353,15 +359,18 @@ export type Database = {
           description?: string | null
           documents?: string[] | null
           estimated_value?: number | null
+          geo?: Json | null
           id?: string
           images?: string[] | null
           latitude?: number | null
+          legal_description?: string | null
           longitude?: number | null
           owner_id?: string
           professional_id?: string | null
           property_type?: string
           status?: Database["public"]["Enums"]["property_status"]
           title?: string
+          title_number?: string | null
           tokenized_at?: string | null
           total_area?: number | null
           updated_at?: string
@@ -433,6 +442,486 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "properties"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      ream_audit_logs: {
+        Row: {
+          action: string | null
+          created_at: string | null
+          details: Json | null
+          entity: string | null
+          entity_id: string | null
+          id: number
+          performed_by: string | null
+        }
+        Insert: {
+          action?: string | null
+          created_at?: string | null
+          details?: Json | null
+          entity?: string | null
+          entity_id?: string | null
+          id?: number
+          performed_by?: string | null
+        }
+        Update: {
+          action?: string | null
+          created_at?: string | null
+          details?: Json | null
+          entity?: string | null
+          entity_id?: string | null
+          id?: number
+          performed_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ream_audit_logs_performed_by_fkey"
+            columns: ["performed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      ream_contracts: {
+        Row: {
+          contract_address: string | null
+          contract_hash: string | null
+          created_at: string | null
+          executed_at: string | null
+          id: string
+          offer_id: string
+          status: Database["public"]["Enums"]["ream_contract_status"] | null
+          terms: Json | null
+        }
+        Insert: {
+          contract_address?: string | null
+          contract_hash?: string | null
+          created_at?: string | null
+          executed_at?: string | null
+          id?: string
+          offer_id: string
+          status?: Database["public"]["Enums"]["ream_contract_status"] | null
+          terms?: Json | null
+        }
+        Update: {
+          contract_address?: string | null
+          contract_hash?: string | null
+          created_at?: string | null
+          executed_at?: string | null
+          id?: string
+          offer_id?: string
+          status?: Database["public"]["Enums"]["ream_contract_status"] | null
+          terms?: Json | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ream_contracts_offer_id_fkey"
+            columns: ["offer_id"]
+            isOneToOne: false
+            referencedRelation: "ream_offers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ream_custody: {
+        Row: {
+          created_at: string | null
+          custody_metadata: Json | null
+          held_by: string | null
+          id: string
+          token_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          custody_metadata?: Json | null
+          held_by?: string | null
+          id?: string
+          token_id: string
+        }
+        Update: {
+          created_at?: string | null
+          custody_metadata?: Json | null
+          held_by?: string | null
+          id?: string
+          token_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ream_custody_token_id_fkey"
+            columns: ["token_id"]
+            isOneToOne: false
+            referencedRelation: "ream_tokens"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ream_intents: {
+        Row: {
+          created_at: string | null
+          id: string
+          initiator_id: string
+          initiator_professional_id: string | null
+          property_id: string
+          source: Database["public"]["Enums"]["ream_intent_source"]
+          status: Database["public"]["Enums"]["ream_validation_status"] | null
+          summary: string | null
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          initiator_id: string
+          initiator_professional_id?: string | null
+          property_id: string
+          source: Database["public"]["Enums"]["ream_intent_source"]
+          status?: Database["public"]["Enums"]["ream_validation_status"] | null
+          summary?: string | null
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          initiator_id?: string
+          initiator_professional_id?: string | null
+          property_id?: string
+          source?: Database["public"]["Enums"]["ream_intent_source"]
+          status?: Database["public"]["Enums"]["ream_validation_status"] | null
+          summary?: string | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ream_intents_initiator_professional_id_fkey"
+            columns: ["initiator_professional_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "ream_intents_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ream_lodgements: {
+        Row: {
+          created_at: string | null
+          id: string
+          intent_id: string
+          lodged_by: string | null
+          lodgement_receipt_uri: string | null
+          uploaded_documents: Json | null
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          intent_id: string
+          lodged_by?: string | null
+          lodgement_receipt_uri?: string | null
+          uploaded_documents?: Json | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          intent_id?: string
+          lodged_by?: string | null
+          lodgement_receipt_uri?: string | null
+          uploaded_documents?: Json | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ream_lodgements_intent_id_fkey"
+            columns: ["intent_id"]
+            isOneToOne: false
+            referencedRelation: "ream_intents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ream_lodgements_lodged_by_fkey"
+            columns: ["lodged_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      ream_offers: {
+        Row: {
+          created_at: string | null
+          expires_at: string | null
+          generated_by: string | null
+          id: string
+          intent_id: string
+          offer_amount: number | null
+          offer_currency: string | null
+          status: Database["public"]["Enums"]["ream_offer_status"] | null
+          terms: Json | null
+          updated_at: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          expires_at?: string | null
+          generated_by?: string | null
+          id?: string
+          intent_id: string
+          offer_amount?: number | null
+          offer_currency?: string | null
+          status?: Database["public"]["Enums"]["ream_offer_status"] | null
+          terms?: Json | null
+          updated_at?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          expires_at?: string | null
+          generated_by?: string | null
+          id?: string
+          intent_id?: string
+          offer_amount?: number | null
+          offer_currency?: string | null
+          status?: Database["public"]["Enums"]["ream_offer_status"] | null
+          terms?: Json | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ream_offers_generated_by_fkey"
+            columns: ["generated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "ream_offers_intent_id_fkey"
+            columns: ["intent_id"]
+            isOneToOne: false
+            referencedRelation: "ream_intents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ream_panel_reviews: {
+        Row: {
+          created_at: string | null
+          id: string
+          panel_id: string
+          review_report: Json | null
+          reviewer_professional_id: string | null
+          role: Database["public"]["Enums"]["ream_professional_role"] | null
+          status: Database["public"]["Enums"]["ream_validation_status"] | null
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          panel_id: string
+          review_report?: Json | null
+          reviewer_professional_id?: string | null
+          role?: Database["public"]["Enums"]["ream_professional_role"] | null
+          status?: Database["public"]["Enums"]["ream_validation_status"] | null
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          panel_id?: string
+          review_report?: Json | null
+          reviewer_professional_id?: string | null
+          role?: Database["public"]["Enums"]["ream_professional_role"] | null
+          status?: Database["public"]["Enums"]["ream_validation_status"] | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ream_panel_reviews_panel_id_fkey"
+            columns: ["panel_id"]
+            isOneToOne: false
+            referencedRelation: "ream_panels"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ream_panel_reviews_reviewer_professional_id_fkey"
+            columns: ["reviewer_professional_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      ream_panels: {
+        Row: {
+          consolidated_report: Json | null
+          created_at: string | null
+          encumbrance_check: boolean | null
+          id: string
+          intent_id: string
+          marketability_score: number | null
+          status: Database["public"]["Enums"]["ream_validation_status"] | null
+          updated_at: string | null
+        }
+        Insert: {
+          consolidated_report?: Json | null
+          created_at?: string | null
+          encumbrance_check?: boolean | null
+          id?: string
+          intent_id: string
+          marketability_score?: number | null
+          status?: Database["public"]["Enums"]["ream_validation_status"] | null
+          updated_at?: string | null
+        }
+        Update: {
+          consolidated_report?: Json | null
+          created_at?: string | null
+          encumbrance_check?: boolean | null
+          id?: string
+          intent_id?: string
+          marketability_score?: number | null
+          status?: Database["public"]["Enums"]["ream_validation_status"] | null
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ream_panels_intent_id_fkey"
+            columns: ["intent_id"]
+            isOneToOne: false
+            referencedRelation: "ream_intents"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ream_tokens: {
+        Row: {
+          contract_id: string | null
+          id: string
+          minted_at: string | null
+          owner_id: string
+          property_id: string
+          status: Database["public"]["Enums"]["ream_token_status"] | null
+          token_identifier: string | null
+          token_metadata: Json | null
+        }
+        Insert: {
+          contract_id?: string | null
+          id?: string
+          minted_at?: string | null
+          owner_id: string
+          property_id: string
+          status?: Database["public"]["Enums"]["ream_token_status"] | null
+          token_identifier?: string | null
+          token_metadata?: Json | null
+        }
+        Update: {
+          contract_id?: string | null
+          id?: string
+          minted_at?: string | null
+          owner_id?: string
+          property_id?: string
+          status?: Database["public"]["Enums"]["ream_token_status"] | null
+          token_identifier?: string | null
+          token_metadata?: Json | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ream_tokens_contract_id_fkey"
+            columns: ["contract_id"]
+            isOneToOne: false
+            referencedRelation: "ream_contracts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ream_tokens_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "ream_tokens_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ream_txvk: {
+        Row: {
+          created_at: string | null
+          id: string
+          metadata: Json | null
+          subject_id: string | null
+          subject_type: string
+          txvk: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          metadata?: Json | null
+          subject_id?: string | null
+          subject_type: string
+          txvk: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          metadata?: Json | null
+          subject_id?: string | null
+          subject_type?: string
+          txvk?: string
+        }
+        Relationships: []
+      }
+      ream_validations: {
+        Row: {
+          created_at: string | null
+          deficiencies: string | null
+          id: string
+          indemnity_document_uri: string | null
+          intent_id: string
+          performed_by: string | null
+          role: Database["public"]["Enums"]["ream_professional_role"] | null
+          status: Database["public"]["Enums"]["ream_validation_status"] | null
+          updated_at: string | null
+          validation_report: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          deficiencies?: string | null
+          id?: string
+          indemnity_document_uri?: string | null
+          intent_id: string
+          performed_by?: string | null
+          role?: Database["public"]["Enums"]["ream_professional_role"] | null
+          status?: Database["public"]["Enums"]["ream_validation_status"] | null
+          updated_at?: string | null
+          validation_report?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          deficiencies?: string | null
+          id?: string
+          indemnity_document_uri?: string | null
+          intent_id?: string
+          performed_by?: string | null
+          role?: Database["public"]["Enums"]["ream_professional_role"] | null
+          status?: Database["public"]["Enums"]["ream_validation_status"] | null
+          updated_at?: string | null
+          validation_report?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ream_validations_intent_id_fkey"
+            columns: ["intent_id"]
+            isOneToOne: false
+            referencedRelation: "ream_intents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ream_validations_performed_by_fkey"
+            columns: ["performed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
           },
         ]
       }
@@ -686,6 +1175,20 @@ export type Database = {
         Args: { user_id?: string }
         Returns: boolean
       }
+      ream_audit_log: {
+        Args: {
+          p_action: string
+          p_details?: Json
+          p_entity: string
+          p_entity_id: string
+          p_performed_by: string
+        }
+        Returns: undefined
+      }
+      ream_generate_txvk: {
+        Args: { metadata?: Json; subject_id: string; subject_type: string }
+        Returns: string
+      }
     }
     Enums: {
       document_type:
@@ -711,6 +1214,17 @@ export type Database = {
         | "pending"
         | "under_validation"
       property_type: "residential" | "commercial" | "industrial" | "land"
+      ream_contract_status: "draft" | "executed" | "cancelled"
+      ream_intent_source: "owner" | "professional"
+      ream_offer_status: "pending" | "accepted" | "rejected" | "expired"
+      ream_professional_role:
+        | "lawyer"
+        | "architect"
+        | "valuer"
+        | "estate_firm"
+        | "other"
+      ream_token_status: "minted" | "burned" | "suspended"
+      ream_validation_status: "pending" | "ok" | "no" | "revisions_required"
       transaction_status: "pending" | "completed" | "failed"
       transaction_type:
         | "token_purchase"
@@ -872,6 +1386,18 @@ export const Constants = {
         "under_validation",
       ],
       property_type: ["residential", "commercial", "industrial", "land"],
+      ream_contract_status: ["draft", "executed", "cancelled"],
+      ream_intent_source: ["owner", "professional"],
+      ream_offer_status: ["pending", "accepted", "rejected", "expired"],
+      ream_professional_role: [
+        "lawyer",
+        "architect",
+        "valuer",
+        "estate_firm",
+        "other",
+      ],
+      ream_token_status: ["minted", "burned", "suspended"],
+      ream_validation_status: ["pending", "ok", "no", "revisions_required"],
       transaction_status: ["pending", "completed", "failed"],
       transaction_type: [
         "token_purchase",
