@@ -180,6 +180,20 @@ const capabilities: Capability[] = [
       "Zoning compliance"
     ],
     target: "investors"
+  },
+  {
+    id: "rentalcrm",
+    title: "Rental CRM Platform",
+    description: "Complete customer relationship management for rental properties",
+    status: "development",
+    icon: Users,
+    features: [
+      "Tenant relationship management",
+      "Lease tracking",
+      "Payment automation",
+      "Communication tools"
+    ],
+    target: "owners"
   }
 ];
 
@@ -272,10 +286,10 @@ export function PlatformCapabilities() {
           </div>
         </div>
 
-        {/* Upcoming Capabilities - 3 columns x 2 rows */}
+        {/* Upcoming Capabilities - 4 columns x 2 rows */}
         <div>
           <h3 className="text-2xl font-bold mb-8 text-foreground">Upcoming Features</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {upcomingCapabilities.map((capability) => {
               const IconComponent = capability.icon;
               const StatusIcon = getStatusIcon(capability.status);
