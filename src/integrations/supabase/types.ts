@@ -1156,6 +1156,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      credit_portfolio_bonus: {
+        Args: { user_id_param: string }
+        Returns: undefined
+      }
       get_current_user_role: {
         Args: Record<PropertyKey, never>
         Returns: Database["public"]["Enums"]["user_role"]
@@ -1170,6 +1174,10 @@ export type Database = {
           _user_id: string
         }
         Returns: boolean
+      }
+      initialize_user_wallet: {
+        Args: { user_id_param: string }
+        Returns: undefined
       }
       is_admin: {
         Args: { user_id?: string }
