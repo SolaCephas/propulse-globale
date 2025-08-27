@@ -210,14 +210,14 @@ export function MarketplaceSection() {
           </div>
         </div>
 
-        {/* Properties Grid */}
+        {/* Properties Grid - 4 columns x 5 rows */}
         {loading && currentPage === 1 ? (
           <div className="flex justify-center items-center py-12">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
             <span className="ml-2 text-muted-foreground">Loading properties...</span>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12 justify-items-center">
             {filteredProperties.map((property) => (
               <PropertyCard
                 key={property.id}

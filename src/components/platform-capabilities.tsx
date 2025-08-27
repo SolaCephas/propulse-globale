@@ -70,6 +70,20 @@ const capabilities: Capability[] = [
     target: "all"
   },
   {
+    id: "ereit",
+    title: "E-REIT Management",
+    description: "Electronic Real Estate Investment Trust platform",
+    status: "live",
+    icon: TrendingUp,
+    features: [
+      "REIT portfolio management",
+      "Dividend distribution",
+      "Regulatory compliance",
+      "Automated reporting"
+    ],
+    target: "investors"
+  },
+  {
     id: "validation",
     title: "Professional Validation Network",
     description: "Certified lawyers, architects, and valuers for asset verification",
@@ -138,6 +152,34 @@ const capabilities: Capability[] = [
       "Audit trails"
     ],
     target: "professionals"
+  },
+  {
+    id: "facility",
+    title: "Facility Management (FM)",
+    description: "Comprehensive property and facility management system",
+    status: "development",
+    icon: Building2,
+    features: [
+      "Maintenance scheduling",
+      "Tenant management",
+      "Work order tracking",
+      "Asset lifecycle management"
+    ],
+    target: "owners"
+  },
+  {
+    id: "landbanking",
+    title: "Land Banking Solutions",
+    description: "Strategic land acquisition and development platform",
+    status: "planned",
+    icon: Globe,
+    features: [
+      "Development opportunities",
+      "Market analysis",
+      "Investment tracking",
+      "Zoning compliance"
+    ],
+    target: "investors"
   }
 ];
 
@@ -230,10 +272,10 @@ export function PlatformCapabilities() {
           </div>
         </div>
 
-        {/* Upcoming Capabilities */}
+        {/* Upcoming Capabilities - 3 columns x 2 rows */}
         <div>
           <h3 className="text-2xl font-bold mb-8 text-foreground">Upcoming Features</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {upcomingCapabilities.map((capability) => {
               const IconComponent = capability.icon;
               const StatusIcon = getStatusIcon(capability.status);
