@@ -158,104 +158,157 @@ export function DashboardSection() {
           </Card>
         </div>
 
-        {/* Portfolio Holdings */}
+        {/* Three Column Layout: Portfolio Holdings | Wallet Transactions | Market Insights */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Holdings Table */}
-          <div className="lg:col-span-2">
-            <Card className="border border-border bg-card">
-              <CardHeader>
-                <CardTitle className="flex items-center justify-between">
-                  <span>Portfolio Holdings</span>
-                  <Button 
-                    variant="outline" 
-                    size="sm"
-                    onClick={() => navigate('/portfolio')}
+          {/* Portfolio Holdings */}
+          <Card className="border border-border bg-card">
+            <CardHeader>
+              <CardTitle className="flex items-center justify-between">
+                <span>Portfolio Holdings</span>
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => navigate('/portfolio')}
+                >
+                  View All
+                </Button>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {portfolioData.map((item) => (
+                  <div 
+                    key={item.id} 
+                    className="flex items-center justify-between p-4 bg-secondary/30 rounded-lg hover:bg-secondary/50 transition-colors cursor-pointer"
+                    onClick={() => navigate(`/property/${item.id}`)}
                   >
-                    View All
-                  </Button>
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <div className="space-y-4">
-                  {portfolioData.map((item) => (
-                    <div 
-                      key={item.id} 
-                      className="flex items-center justify-between p-4 bg-secondary/30 rounded-lg hover:bg-secondary/50 transition-colors cursor-pointer"
-                      onClick={() => navigate(`/property/${item.id}`)}
-                    >
-                      <div className="flex-1">
-                        <h4 className="font-semibold text-foreground hover:text-primary transition-colors">{item.property}</h4>
-                        <p className="text-sm text-muted-foreground">{item.tokens} tokens</p>
-                      </div>
-                      <div className="text-right">
-                        <div className="font-semibold text-foreground">${item.value.toLocaleString()}</div>
-                        <div className={`text-sm flex items-center ${
-                          item.change24h >= 0 ? 'text-success' : 'text-destructive'
-                        }`}>
-                          {item.change24h >= 0 ? (
-                            <ArrowUpRight className="h-3 w-3 mr-1" />
-                          ) : (
-                            <ArrowDownRight className="h-3 w-3 mr-1" />
-                          )}
-                          {Math.abs(item.change24h).toFixed(1)}%
-                        </div>
+                    <div className="flex-1">
+                      <h4 className="font-semibold text-foreground hover:text-primary transition-colors">{item.property}</h4>
+                      <p className="text-sm text-muted-foreground">{item.tokens} tokens</p>
+                    </div>
+                    <div className="text-right">
+                      <div className="font-semibold text-foreground">${item.value.toLocaleString()}</div>
+                      <div className={`text-sm flex items-center ${
+                        item.change24h >= 0 ? 'text-success' : 'text-destructive'
+                      }`}>
+                        {item.change24h >= 0 ? (
+                          <ArrowUpRight className="h-3 w-3 mr-1" />
+                        ) : (
+                          <ArrowDownRight className="h-3 w-3 mr-1" />
+                        )}
+                        {Math.abs(item.change24h).toFixed(1)}%
                       </div>
                     </div>
-                  ))}
-                </div>
-              </CardContent>
-            </Card>
-          </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
 
-          {/* Quick Actions */}
-          <div className="space-y-6">
-            <Card className="border border-border bg-card">
-              <CardHeader>
-                <CardTitle>Quick Actions</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <Button variant="default" className="w-full">
+          {/* Wallet Transactions */}
+          <Card className="border border-border bg-card">
+            <CardHeader>
+              <CardTitle>Wallet Transactions</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-2 gap-3">
+                <Button variant="default" size="sm" className="flex items-center">
                   <Wallet className="h-4 w-4 mr-2" />
-                  Buy Tokens
+                  Send P2P
                 </Button>
-                <Button variant="outline" className="w-full">
+                <Button variant="outline" size="sm" className="flex items-center">
                   <TrendingUp className="h-4 w-4 mr-2" />
-                  Sell Tokens
+                  Trade
                 </Button>
-                <Button variant="outline" className="w-full">
-                  <Users className="h-4 w-4 mr-2" />
-                  Refer Friends
+                <Button variant="outline" size="sm" className="flex items-center">
+                  <DollarSign className="h-4 w-4 mr-2" />
+                  Deposit
                 </Button>
-              </CardContent>
-            </Card>
-
-            {/* Market Insights */}
-            <Card className="border border-border bg-card">
-              <CardHeader>
-                <CardTitle>Market Insights</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <div className="space-y-2">
-                  <div className="flex justify-between items-center">
-                    <span className="text-sm text-muted-foreground">Market Cap</span>
-                    <span className="font-semibold text-foreground">$2.4B</span>
+                <Button variant="outline" size="sm" className="flex items-center">
+                  <ArrowUpRight className="h-4 w-4 mr-2" />
+                  Withdraw
+                </Button>
+              </div>
+              
+              <div className="border-t pt-4">
+                <h4 className="font-medium mb-3">Recent Transactions</h4>
+                <div className="space-y-3">
+                  <div className="flex justify-between items-center text-sm">
+                    <div className="flex items-center">
+                      <div className="w-2 h-2 bg-success rounded-full mr-2"></div>
+                      <span>Token Purchase</span>
+                    </div>
+                    <span className="text-success">+50 REAM</span>
                   </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-sm text-muted-foreground">24h Volume</span>
-                    <span className="font-semibold text-foreground">$147M</span>
+                  <div className="flex justify-between items-center text-sm">
+                    <div className="flex items-center">
+                      <div className="w-2 h-2 bg-primary rounded-full mr-2"></div>
+                      <span>P2P Transfer</span>
+                    </div>
+                    <span className="text-muted-foreground">-25 REAM</span>
                   </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-sm text-muted-foreground">Active Investors</span>
-                    <span className="font-semibold text-foreground">12,847</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-sm text-muted-foreground">Avg. Yield</span>
-                    <span className="font-semibold text-success">9.2%</span>
+                  <div className="flex justify-between items-center text-sm">
+                    <div className="flex items-center">
+                      <div className="w-2 h-2 bg-accent rounded-full mr-2"></div>
+                      <span>Staking Reward</span>
+                    </div>
+                    <span className="text-success">+2.5 REAM</span>
                   </div>
                 </div>
-              </CardContent>
-            </Card>
-          </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Market Insights */}
+          <Card className="border border-border bg-card">
+            <CardHeader>
+              <CardTitle>Market Insights</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-3">
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-muted-foreground">Market Cap</span>
+                  <span className="font-semibold text-foreground">$2.4B</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-muted-foreground">24h Volume</span>
+                  <span className="font-semibold text-foreground">$147M</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-muted-foreground">Active Investors</span>
+                  <span className="font-semibold text-foreground">12,847</span>
+                </div>
+                <div className="flex justify-between items-center">
+                  <span className="text-sm text-muted-foreground">Avg. Yield</span>
+                  <span className="font-semibold text-success">9.2%</span>
+                </div>
+              </div>
+              
+              <div className="border-t pt-4">
+                <h4 className="font-medium mb-3">Trending Properties</h4>
+                <div className="space-y-2">
+                  <div className="text-sm">
+                    <div className="flex justify-between">
+                      <span>Singapore Marina</span>
+                      <span className="text-success">+12.3%</span>
+                    </div>
+                  </div>
+                  <div className="text-sm">
+                    <div className="flex justify-between">
+                      <span>Tokyo Tower District</span>
+                      <span className="text-success">+8.7%</span>
+                    </div>
+                  </div>
+                  <div className="text-sm">
+                    <div className="flex justify-between">
+                      <span>London Financial</span>
+                      <span className="text-success">+6.2%</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
         </div>
       </div>
     </section>
