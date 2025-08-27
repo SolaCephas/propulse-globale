@@ -1221,6 +1221,7 @@ export type Database = {
         | "tokenized"
         | "pending"
         | "under_validation"
+        | "listed"
       property_type: "residential" | "commercial" | "industrial" | "land"
       ream_contract_status: "draft" | "executed" | "cancelled"
       ream_intent_source: "owner" | "professional"
@@ -1392,6 +1393,7 @@ export const Constants = {
         "tokenized",
         "pending",
         "under_validation",
+        "listed",
       ],
       property_type: ["residential", "commercial", "industrial", "land"],
       ream_contract_status: ["draft", "executed", "cancelled"],
