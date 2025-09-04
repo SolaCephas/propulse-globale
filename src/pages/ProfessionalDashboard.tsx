@@ -15,9 +15,9 @@ import {
   Building, 
   User as UserIcon,
   DollarSign,
-  Archive,
-  AlertCircle
+  Archive
 } from 'lucide-react';
+import { AlertCircle } from 'lucide-react';
 import { PropertyValidationForm } from '@/components/property-validation-form';
 import { DocumentUploadForm } from '@/components/document-upload-form';
 import { ValidationsList } from '@/components/validations-list';
