@@ -85,8 +85,7 @@ const Auth = () => {
       const { data, error } = await supabase
         .from('user_roles')
         .select('role')
-        .eq('user_id', userId)
-        .single();
+        .eq('user_id', userId);
 
       if (error) {
         console.error('Error fetching user role:', error);
@@ -94,21 +93,17 @@ const Auth = () => {
         return;
       }
 
-      const role = data?.role;
-      switch (role) {
-        case 'admin':
-          navigate('/dashboard/admin');
-          break;
-        case 'professional':
-          navigate('/dashboard/professional');
-          break;
-        case 'owner':
-          navigate('/dashboard/owner');
-          break;
-        case 'investor':
-        default:
-          navigate('/dashboard/investor');
-          break;
+      const roles = data?.map(r => r.role) || [];
+      
+      // Priority: admin > professional > owner > investor
+      if (roles.includes('admin')) {
+        navigate('/dashboard/admin');
+      } else if (roles.includes('professional')) {
+        navigate('/dashboard/professional');
+      } else if (roles.includes('owner')) {
+        navigate('/dashboard/owner');
+      } else {
+        navigate('/dashboard/investor');
       }
     } catch (error) {
       console.error('Error redirecting user:', error);

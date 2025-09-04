@@ -67,17 +67,19 @@ const OwnerDashboard = () => {
       const { data, error } = await supabase
         .from('user_roles')
         .select('role')
-        .eq('user_id', userId)
-        .single();
+        .eq('user_id', userId);
 
       if (error) {
         console.error('Error fetching user role:', error);
         return;
       }
 
-      setUserRole(data?.role || null);
+      const roles = data?.map(r => r.role) || [];
+      const hasOwnerRole = roles.includes('owner') || roles.includes('admin');
       
-      if (data?.role !== 'owner') {
+      setUserRole(hasOwnerRole ? 'owner' : null);
+      
+      if (!hasOwnerRole) {
         toast({
           title: "Access Restricted",
           description: "This dashboard is only available for property owner users.",

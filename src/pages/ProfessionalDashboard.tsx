@@ -68,18 +68,20 @@ const ProfessionalDashboard = () => {
       const { data, error } = await supabase
         .from('user_roles')
         .select('role')
-        .eq('user_id', userId)
-        .single();
+        .eq('user_id', userId);
 
       if (error) {
         console.error('Error fetching user role:', error);
         return;
       }
 
-      setUserRole(data?.role || null);
+      const roles = data?.map(r => r.role) || [];
+      const hasProfessionalRole = roles.includes('professional') || roles.includes('admin');
       
-      // Check if user has professional role
-      if (data?.role !== 'professional') {
+      setUserRole(hasProfessionalRole ? 'professional' : null);
+      
+      // Check if user has professional role or admin role
+      if (!hasProfessionalRole) {
         toast({
           title: "Access Restricted",
           description: "This dashboard is only available for professional users.",
