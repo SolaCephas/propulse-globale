@@ -8,18 +8,24 @@ import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { User, Session } from '@supabase/supabase-js';
 import { 
-  Building, 
+  ClipboardCheck, 
   FileCheck, 
   Upload, 
   LogOut, 
+  Building, 
   User as UserIcon,
-  ClipboardCheck,
+  DollarSign,
+  Archive,
   AlertCircle
 } from 'lucide-react';
 import { PropertyValidationForm } from '@/components/property-validation-form';
 import { DocumentUploadForm } from '@/components/document-upload-form';
 import { ValidationsList } from '@/components/validations-list';
+import { Separator } from '@/components/ui/separator';
 import { REAMProfessionalDashboard } from '@/components/ream-professional-dashboard';
+import { REAMTokenizationWorkflow } from '@/components/ream-tokenization-workflow';
+import { REAMLodgementPanel } from '@/components/ream-lodgement-panel';
+import { REAMOfferGeneration } from '@/components/ream-offer-generation';
 
 const ProfessionalDashboard = () => {
   const [user, setUser] = useState<User | null>(null);
@@ -191,55 +197,47 @@ const ProfessionalDashboard = () => {
         </div>
 
         <Tabs defaultValue="ream" className="w-full">
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="grid w-full grid-cols-6">
             <TabsTrigger value="ream" className="flex items-center gap-2">
               <Building className="h-4 w-4" />
-              REAM Protocol
+              REAM Workflow
             </TabsTrigger>
             <TabsTrigger value="validations" className="flex items-center gap-2">
               <ClipboardCheck className="h-4 w-4" />
-              Legacy Validations
+              A-Level Validations
             </TabsTrigger>
-            <TabsTrigger value="new-validation" className="flex items-center gap-2">
+            <TabsTrigger value="lodgement" className="flex items-center gap-2">
               <FileCheck className="h-4 w-4" />
-              New Validation
+              B-Level Lodgement
+            </TabsTrigger>
+            <TabsTrigger value="offers" className="flex items-center gap-2">
+              <DollarSign className="h-4 w-4" />
+              Offer Review
             </TabsTrigger>
             <TabsTrigger value="documents" className="flex items-center gap-2">
               <Upload className="h-4 w-4" />
               Documents
             </TabsTrigger>
+            <TabsTrigger value="legacy" className="flex items-center gap-2">
+              <Archive className="h-4 w-4" />
+              Legacy System
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value="ream" className="mt-6">
-            <REAMProfessionalDashboard />
+            <REAMTokenizationWorkflow />
           </TabsContent>
 
           <TabsContent value="validations" className="mt-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Property Validations</CardTitle>
-                <CardDescription>
-                  View and manage all property validation requests assigned to you.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <ValidationsList professionalId={user.id} />
-              </CardContent>
-            </Card>
+            <REAMProfessionalDashboard />
           </TabsContent>
 
-          <TabsContent value="new-validation" className="mt-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Create New Property Validation</CardTitle>
-                <CardDescription>
-                  Validate a property's information and provide professional assessment.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <PropertyValidationForm professionalId={user.id} />
-              </CardContent>
-            </Card>
+          <TabsContent value="lodgement" className="mt-6">
+            <REAMLodgementPanel />
+          </TabsContent>
+
+          <TabsContent value="offers" className="mt-6">
+            <REAMOfferGeneration />
           </TabsContent>
 
           <TabsContent value="documents" className="mt-6">
@@ -252,6 +250,24 @@ const ProfessionalDashboard = () => {
               </CardHeader>
               <CardContent>
                 <DocumentUploadForm userId={user.id} />
+              </CardContent>
+            </Card>
+          </TabsContent>
+
+          <TabsContent value="legacy" className="mt-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>Legacy Validation System</CardTitle>
+                <CardDescription>
+                  Pre-REAM property validation system (deprecated)
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="space-y-6">
+                  <ValidationsList professionalId={user.id} />
+                  <Separator />
+                  <PropertyValidationForm professionalId={user.id} />
+                </div>
               </CardContent>
             </Card>
           </TabsContent>

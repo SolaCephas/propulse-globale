@@ -21,6 +21,7 @@ import { MarketplaceSection } from '@/components/marketplace-section';
 import { RTTokenSection } from '@/components/rt-token-section';
 import { InvestmentProjectsSection } from '@/components/investment-projects-section';
 import { WalletSection } from '@/components/wallet-section';
+import { REAMTokenizationWorkflow } from '@/components/ream-tokenization-workflow';
 
 const InvestorDashboard = () => {
   const [user, setUser] = useState<User | null>(null);
@@ -261,7 +262,7 @@ const InvestorDashboard = () => {
         </div>
 
         <Tabs defaultValue="marketplace" className="w-full">
-          <TabsList className="grid w-full grid-cols-5">
+          <TabsList className="grid w-full grid-cols-6">
             <TabsTrigger value="marketplace" className="flex items-center gap-2">
               <Eye className="h-4 w-4" />
               Marketplace
@@ -277,6 +278,10 @@ const InvestorDashboard = () => {
             <TabsTrigger value="projects" className="flex items-center gap-2">
               <Building className="h-4 w-4" />
               Projects
+            </TabsTrigger>
+            <TabsTrigger value="ream" className="flex items-center gap-2">
+              <Building className="h-4 w-4" />
+              REAM Protocol
             </TabsTrigger>
             <TabsTrigger value="wallet" className="flex items-center gap-2">
               <Wallet className="h-4 w-4" />
@@ -352,6 +357,20 @@ const InvestorDashboard = () => {
 
           <TabsContent value="projects" className="mt-6">
             <InvestmentProjectsSection />
+          </TabsContent>
+
+          <TabsContent value="ream" className="mt-6">
+            <Card>
+              <CardHeader>
+                <CardTitle>REAM Protocol</CardTitle>
+                <CardDescription>
+                  Monitor real estate tokenization workflows and processes.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <REAMTokenizationWorkflow />
+              </CardContent>
+            </Card>
           </TabsContent>
 
           <TabsContent value="wallet" className="mt-6">

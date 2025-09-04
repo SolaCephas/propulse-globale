@@ -5,6 +5,10 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
+import { REAMTokenizationWorkflow } from '@/components/ream-tokenization-workflow';
+import { REAMIntentSubmission } from '@/components/ream-intent-submission';
+import { REAMOfferGeneration } from '@/components/ream-offer-generation';
+import { PropertyManagementForm } from '@/components/property-management-form';
 import { useToast } from '@/hooks/use-toast';
 import { User, Session } from '@supabase/supabase-js';
 import { 
@@ -332,26 +336,7 @@ const OwnerDashboard = () => {
           </TabsContent>
 
           <TabsContent value="add-property" className="mt-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Add New Property</CardTitle>
-                <CardDescription>
-                  Register a new property to begin the verification and tokenization process.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="text-center py-8">
-                  <Plus className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
-                  <h3 className="text-lg font-medium text-foreground mb-2">Property Registration</h3>
-                  <p className="text-muted-foreground mb-4">
-                    Property registration form will be available soon. Contact support for assistance with adding new properties.
-                  </p>
-                  <Button variant="outline">
-                    Contact Support
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
+            <PropertyManagementForm onPropertyAdded={() => fetchOwnerProperties(user?.id || '')} />
           </TabsContent>
         </Tabs>
       </main>
