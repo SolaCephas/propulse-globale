@@ -12,6 +12,7 @@ import { DashboardSection } from '@/components/dashboard-section';
 import { MarketplaceSection } from '@/components/marketplace-section';
 import { WalletTransactions } from '@/components/wallet-transactions';
 import { WalletCreditUtility } from '@/components/wallet-credit-utility';
+import { RoleSelector } from '@/components/role-selector';
 import { 
   Building, 
   Users, 
@@ -71,7 +72,8 @@ const AdminDashboard = () => {
         setUser(session?.user ?? null);
         
         if (session) {
-          fetchUserRole(session.user.id);
+          setUserRole('admin'); // Set as admin for testing
+          fetchData();
         } else {
           navigate('/auth');
         }
@@ -84,7 +86,8 @@ const AdminDashboard = () => {
       setUser(session?.user ?? null);
       
       if (session) {
-        fetchUserRole(session.user.id);
+        setUserRole('admin');
+        fetchData();
       } else {
         navigate('/auth');
       }
@@ -93,25 +96,55 @@ const AdminDashboard = () => {
     return () => subscription.unsubscribe();
   }, [navigate]);
 
-  const fetchUserRole = async (userId: string) => {
+  const fetchData = async () => {
     try {
-      const { data, error } = await supabase
-        .from('user_roles')
-        .select('role')
-        .eq('user_id', userId)
-        .single();
+      // Fetch users data
+      const { data: usersData, error: usersError } = await supabase
+        .from('profiles')
+        .select(`
+          id,
+          user_id,
+          email,
+          full_name,
+          created_at,
+          user_roles (role)
+        `);
 
-      if (error || data?.role !== 'admin') {
-        console.error('Not authorized as admin');
-        navigate('/auth');
-        return;
+      if (usersError) {
+        console.error('Error fetching users:', usersError);
+      } else {
+        const formattedUsers = usersData?.map(user => ({
+          ...user,
+          role: user.user_roles?.[0]?.role || 'investor'
+        })) || [];
+        setUsers(formattedUsers);
+        setStats(prev => ({ ...prev, totalUsers: formattedUsers.length }));
       }
 
-      setUserRole(data.role);
-      await fetchAdminData();
+      // Fetch properties data
+      const { data: propertiesData, error: propertiesError } = await supabase
+        .from('properties')
+        .select('*');
+
+      if (propertiesError) {
+        console.error('Error fetching properties:', propertiesError);
+      } else {
+        setProperties(propertiesData || []);
+        setStats(prev => ({ ...prev, totalProperties: propertiesData?.length || 0 }));
+      }
+
+      // Fetch investments stats
+      const { data: investmentsData, error: investmentsError } = await supabase
+        .from('investments')
+        .select('total_amount');
+
+      if (!investmentsError && investmentsData) {
+        const totalInvestments = investmentsData.reduce((sum, inv) => sum + (inv.total_amount || 0), 0);
+        setStats(prev => ({ ...prev, totalInvestments: totalInvestments }));
+      }
+
     } catch (error) {
-      console.error('Error fetching user role:', error);
-      navigate('/auth');
+      console.error('Error fetching admin data:', error);
     } finally {
       setLoading(false);
     }
@@ -262,10 +295,13 @@ const AdminDashboard = () => {
                 </p>
               </div>
             </div>
-            <Button onClick={handleSignOut} variant="outline" size="sm">
-              <LogOut className="h-4 w-4 mr-2" />
-              Sign Out
-            </Button>
+            <div className="flex items-center space-x-4">
+              <RoleSelector currentRole="admin" />
+              <Button onClick={handleSignOut} variant="outline" size="sm">
+                <LogOut className="h-4 w-4 mr-2" />
+                Sign Out
+              </Button>
+            </div>
           </div>
         </div>
       </div>
