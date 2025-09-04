@@ -24,9 +24,10 @@ interface Property {
 interface REAMIntentSubmissionProps {
   userRole?: string;
   userId?: string;
+  onIntentSubmitted?: () => void;
 }
 
-export function REAMIntentSubmission({ userRole, userId }: REAMIntentSubmissionProps) {
+export function REAMIntentSubmission({ userRole, userId, onIntentSubmitted }: REAMIntentSubmissionProps) {
   const [properties, setProperties] = useState<Property[]>([]);
   const [selectedProperty, setSelectedProperty] = useState<string>("");
   const [summary, setSummary] = useState("");
@@ -105,6 +106,9 @@ export function REAMIntentSubmission({ userRole, userId }: REAMIntentSubmissionP
       // Reset form
       setSelectedProperty("");
       setSummary("");
+      
+      // Call callback to refresh parent data
+      onIntentSubmitted?.();
       
       // Generate TxVK automatically via trigger
       console.log('Intent submitted with ID:', data.id);

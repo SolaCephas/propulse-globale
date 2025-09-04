@@ -20,6 +20,7 @@ import { useToast } from "@/hooks/use-toast";
 import { REAMLodgementPanel } from "./ream-lodgement-panel";
 import { REAMOfferGeneration } from "./ream-offer-generation";
 import { REAMTokenizationEngine } from "./ream-tokenization-engine";
+import { REAMIntentSubmission } from "./ream-intent-submission";
 
 interface TokenizationProcess {
   id: string;
@@ -61,11 +62,34 @@ export function REAMTokenizationWorkflow() {
   const [txvks, setTxvks] = useState<TxVKRecord[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState("intents");
+  const [userId, setUserId] = useState<string | null>(null);
+  const [userRole, setUserRole] = useState<string | null>(null);
   const { toast } = useToast();
 
   useEffect(() => {
     fetchTokenizationData();
+    checkUserRole();
   }, []);
+
+  const checkUserRole = async () => {
+    try {
+      const { data: userData } = await supabase.auth.getUser();
+      if (!userData.user) return;
+
+      setUserId(userData.user.id);
+
+      const { data } = await supabase
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', userData.user.id);
+
+      const roles = data?.map(r => r.role) || [];
+      const hasProfessionalRole = roles.includes('professional') || roles.includes('admin');
+      setUserRole(hasProfessionalRole ? 'professional' : 'owner');
+    } catch (error) {
+      console.error('Error checking user role:', error);
+    }
+  };
 
   const fetchTokenizationData = async () => {
     try {
@@ -226,6 +250,15 @@ export function REAMTokenizationWorkflow() {
         </TabsList>
 
         <TabsContent value="intents" className="space-y-4">
+          {/* Intent Submission Form for Professionals */}
+          {userRole === 'professional' && userId && (
+            <REAMIntentSubmission 
+              userRole={userRole} 
+              userId={userId}
+              onIntentSubmitted={fetchTokenizationData}
+            />
+          )}
+          
           <Card>
             <CardHeader>
               <CardTitle>Property Tokenization Intents</CardTitle>
