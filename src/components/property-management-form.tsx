@@ -1,11 +1,12 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Building, Upload, Plus } from "lucide-react";
+import { Switch } from "@/components/ui/switch";
+import { Building, Upload, Plus, FileText, UserCheck } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 
@@ -29,7 +30,52 @@ export function PropertyManagementForm({ onPropertyAdded }: PropertyManagementFo
     year_built: ""
   });
   const [loading, setLoading] = useState(false);
+  const [addingOnBehalf, setAddingOnBehalf] = useState(false);
+  const [selectedOwnerId, setSelectedOwnerId] = useState("");
+  const [ownerSearchTerm, setOwnerSearchTerm] = useState("");
+  const [availableOwners, setAvailableOwners] = useState<any[]>([]);
+  const [poaReference, setPoaReference] = useState("");
+  const [userRole, setUserRole] = useState<string | null>(null);
   const { toast } = useToast();
+
+  useEffect(() => {
+    checkUserRole();
+    if (addingOnBehalf && ownerSearchTerm) {
+      searchOwners();
+    }
+  }, [addingOnBehalf, ownerSearchTerm]);
+
+  const checkUserRole = async () => {
+    try {
+      const { data: userData } = await supabase.auth.getUser();
+      if (!userData.user) return;
+
+      const { data } = await supabase
+        .from('user_roles')
+        .select('role')
+        .eq('user_id', userData.user.id);
+
+      const roles = data?.map(r => r.role) || [];
+      const hasProfessionalRole = roles.includes('professional') || roles.includes('admin');
+      setUserRole(hasProfessionalRole ? 'professional' : null);
+    } catch (error) {
+      console.error('Error checking user role:', error);
+    }
+  };
+
+  const searchOwners = async () => {
+    try {
+      const { data } = await supabase
+        .from('profiles')
+        .select('user_id, full_name, email')
+        .or(`full_name.ilike.%${ownerSearchTerm}%,email.ilike.%${ownerSearchTerm}%`)
+        .limit(10);
+
+      setAvailableOwners(data || []);
+    } catch (error) {
+      console.error('Error searching owners:', error);
+    }
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -42,15 +88,28 @@ export function PropertyManagementForm({ onPropertyAdded }: PropertyManagementFo
       return;
     }
 
+    if (addingOnBehalf && (!selectedOwnerId || !poaReference)) {
+      toast({
+        title: "Missing POA Information",
+        description: "Please select an owner and provide POA reference when adding on behalf",
+        variant: "destructive",
+      });
+      return;
+    }
+
     setLoading(true);
     try {
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user) throw new Error("User not authenticated");
 
+      const targetOwnerId = addingOnBehalf ? selectedOwnerId : userData.user.id;
+      const professionalId = addingOnBehalf ? userData.user.id : null;
+
       const { error } = await supabase
         .from('properties')
         .insert({
-          owner_id: userData.user.id,
+          owner_id: targetOwnerId,
+          professional_id: professionalId,
           title: formData.title,
           address: formData.address,
           city: formData.city,
@@ -70,7 +129,9 @@ export function PropertyManagementForm({ onPropertyAdded }: PropertyManagementFo
 
       toast({
         title: "Property Added",
-        description: "Your property has been successfully registered",
+        description: addingOnBehalf 
+          ? "Property has been successfully registered on behalf of the owner"
+          : "Your property has been successfully registered",
       });
 
       // Reset form
@@ -88,6 +149,10 @@ export function PropertyManagementForm({ onPropertyAdded }: PropertyManagementFo
         bathrooms: "",
         year_built: ""
       });
+      setSelectedOwnerId("");
+      setOwnerSearchTerm("");
+      setPoaReference("");
+      setAddingOnBehalf(false);
 
       onPropertyAdded?.();
     } catch (error) {
@@ -205,6 +270,64 @@ export function PropertyManagementForm({ onPropertyAdded }: PropertyManagementFo
                   className="min-h-[100px]"
                 />
               </div>
+
+              {/* Professional POA Section */}
+              {userRole === 'professional' && (
+                <div className="space-y-4 p-4 border rounded-lg bg-muted/20">
+                  <div className="flex items-center space-x-2">
+                    <Switch
+                      id="poa-mode"
+                      checked={addingOnBehalf}
+                      onCheckedChange={setAddingOnBehalf}
+                    />
+                    <Label htmlFor="poa-mode" className="flex items-center gap-2">
+                      <UserCheck className="h-4 w-4" />
+                      Adding on behalf of property owner
+                    </Label>
+                  </div>
+
+                  {addingOnBehalf && (
+                    <div className="space-y-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="owner-search">Search Owner *</Label>
+                        <Input
+                          id="owner-search"
+                          value={ownerSearchTerm}
+                          onChange={(e) => setOwnerSearchTerm(e.target.value)}
+                          placeholder="Search by name or email..."
+                        />
+                        {availableOwners.length > 0 && (
+                          <Select value={selectedOwnerId} onValueChange={setSelectedOwnerId}>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select owner" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {availableOwners.map((owner) => (
+                                <SelectItem key={owner.user_id} value={owner.user_id}>
+                                  {owner.full_name || owner.email} ({owner.email})
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        )}
+                      </div>
+
+                      <div className="space-y-2">
+                        <Label htmlFor="poa-reference" className="flex items-center gap-2">
+                          <FileText className="h-4 w-4" />
+                          Power of Attorney Reference *
+                        </Label>
+                        <Input
+                          id="poa-reference"
+                          value={poaReference}
+                          onChange={(e) => setPoaReference(e.target.value)}
+                          placeholder="POA document reference or number"
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
