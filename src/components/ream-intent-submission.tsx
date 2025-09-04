@@ -141,201 +141,90 @@ export function REAMIntentSubmission({ userRole, userId, onIntentSubmitted }: RE
   };
 
   return (
-    <div className="max-w-4xl mx-auto p-6 space-y-6">
-      <div className="flex items-center gap-3 mb-6">
-        <div className="flex items-center gap-2">
-          <Building2 className="h-6 w-6 text-primary" />
-          <span className="text-xl font-bold text-primary">REAM</span>
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <FileText className="h-5 w-5" />
+          Submit Tokenization Intent
+        </CardTitle>
+        <CardDescription>
+          Submit a property for the REAM tokenization protocol
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-6">
+        <div className="space-y-2">
+          <Label htmlFor="source">Submission Type</Label>
+          <Select value={source} onValueChange={(value: 'owner' | 'professional') => setSource(value)}>
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="owner">
+                <div className="flex items-center gap-2">
+                  <Building2 className="h-4 w-4" />
+                  Property Owner
+                </div>
+              </SelectItem>
+              <SelectItem value="professional">
+                <div className="flex items-center gap-2">
+                  <Users className="h-4 w-4" />
+                  Professional (Lawyer/Architect)
+                </div>
+              </SelectItem>
+            </SelectContent>
+          </Select>
         </div>
-        <Separator orientation="vertical" className="h-6" />
-        <h1 className="text-2xl font-bold">Submit Tokenization Intent</h1>
-      </div>
 
-      <div className="grid gap-6 md:grid-cols-2">
-        {/* Intent Submission Form */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <FileText className="h-5 w-5" />
-              Property Tokenization Intent
-            </CardTitle>
-            <CardDescription>
-              Submit your property for the REAM tokenization protocol
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="space-y-2">
-              <Label htmlFor="source">Submission Type</Label>
-              <Select value={source} onValueChange={(value: 'owner' | 'professional') => setSource(value)}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="owner">
-                    <div className="flex items-center gap-2">
-                      <Building2 className="h-4 w-4" />
-                      Property Owner
-                    </div>
-                  </SelectItem>
-                  <SelectItem value="professional">
-                    <div className="flex items-center gap-2">
-                      <Users className="h-4 w-4" />
-                      Professional (Lawyer/Architect)
-                    </div>
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="property">Select Property</Label>
-              <Select 
-                value={selectedProperty} 
-                onValueChange={setSelectedProperty}
-                disabled={loading}
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder={loading ? "Loading properties..." : "Choose a property"} />
-                </SelectTrigger>
-                <SelectContent>
-                  {properties.map((property) => (
-                    <SelectItem key={property.id} value={property.id}>
-                      <div className="flex items-center justify-between w-full">
-                        <div>
-                          <div className="font-medium">{property.title}</div>
-                          <div className="text-sm text-muted-foreground">
-                            {property.address}, {property.city}
-                          </div>
-                        </div>
-                        {getPropertyStatusBadge(property.status)}
+        <div className="space-y-2">
+          <Label htmlFor="property">Select Property</Label>
+          <Select 
+            value={selectedProperty} 
+            onValueChange={setSelectedProperty}
+            disabled={loading}
+          >
+            <SelectTrigger>
+              <SelectValue placeholder={loading ? "Loading properties..." : "Choose a property"} />
+            </SelectTrigger>
+            <SelectContent>
+              {properties.map((property) => (
+                <SelectItem key={property.id} value={property.id}>
+                  <div className="flex items-center justify-between w-full">
+                    <div>
+                      <div className="font-medium">{property.title}</div>
+                      <div className="text-sm text-muted-foreground">
+                        {property.address}, {property.city}
                       </div>
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+                    </div>
+                    {getPropertyStatusBadge(property.status)}
+                  </div>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="summary">Intent Summary</Label>
-              <Textarea
-                id="summary"
-                placeholder="Describe the tokenization intent, objectives, and any specific requirements..."
-                value={summary}
-                onChange={(e) => setSummary(e.target.value)}
-                className="min-h-[120px]"
-              />
-              <p className="text-sm text-muted-foreground">
-                Provide details about why this property should be tokenized and any special considerations.
-              </p>
-            </div>
+        <div className="space-y-2">
+          <Label htmlFor="summary">Intent Summary</Label>
+          <Textarea
+            id="summary"
+            placeholder="Describe the tokenization intent, objectives, and any specific requirements..."
+            value={summary}
+            onChange={(e) => setSummary(e.target.value)}
+            className="min-h-[120px]"
+          />
+          <p className="text-sm text-muted-foreground">
+            Provide details about why this property should be tokenized and any special considerations.
+          </p>
+        </div>
 
-            <Button 
-              onClick={handleSubmitIntent}
-              disabled={submitting || !selectedProperty || !summary.trim()}
-              className="w-full"
-            >
-              {submitting ? "Submitting..." : "Submit Tokenization Intent"}
-            </Button>
-          </CardContent>
-        </Card>
-
-        {/* Process Overview */}
-        <Card>
-          <CardHeader>
-            <CardTitle>REAM Tokenization Process</CardTitle>
-            <CardDescription>
-              Overview of the comprehensive assessment protocol
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="space-y-4">
-              <div className="flex items-start gap-3 p-3 rounded-lg bg-blue-50 dark:bg-blue-950/20">
-                <div className="w-6 h-6 rounded-full bg-blue-500 text-white flex items-center justify-center text-sm font-bold">
-                  1
-                </div>
-                <div>
-                  <h4 className="font-medium">Intent Submission</h4>
-                  <p className="text-sm text-muted-foreground">
-                    Owner or Professional submits tokenization intent with property details
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3 p-3 rounded-lg bg-amber-50 dark:bg-amber-950/20">
-                <div className="w-6 h-6 rounded-full bg-amber-500 text-white flex items-center justify-center text-sm font-bold">
-                  2
-                </div>
-                <div>
-                  <h4 className="font-medium">Initial Validation</h4>
-                  <p className="text-sm text-muted-foreground">
-                    Lawyer A + Architect A perform reports and indemnity validation
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3 p-3 rounded-lg bg-green-50 dark:bg-green-950/20">
-                <div className="w-6 h-6 rounded-full bg-green-500 text-white flex items-center justify-center text-sm font-bold">
-                  3
-                </div>
-                <div>
-                  <h4 className="font-medium">Document Lodgement</h4>
-                  <p className="text-sm text-muted-foreground">
-                    Lawyer B uploads comprehensive documentation package
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3 p-3 rounded-lg bg-purple-50 dark:bg-purple-950/20">
-                <div className="w-6 h-6 rounded-full bg-purple-500 text-white flex items-center justify-center text-sm font-bold">
-                  4
-                </div>
-                <div>
-                  <h4 className="font-medium">Comprehensive Assessment</h4>
-                  <p className="text-sm text-muted-foreground">
-                    Multi-professional panel review with Legal Layers A & B, Law Firm X, Architect Practice Y, Estate Valuer V, Estate Valuer Firm K
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3 p-3 rounded-lg bg-red-50 dark:bg-red-950/20">
-                <div className="w-6 h-6 rounded-full bg-red-500 text-white flex items-center justify-center text-sm font-bold">
-                  5
-                </div>
-                <div>
-                  <h4 className="font-medium">Offer & Acceptance</h4>
-                  <p className="text-sm text-muted-foreground">
-                    Presentation to owner and acceptance process
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-3 p-3 rounded-lg bg-indigo-50 dark:bg-indigo-950/20">
-                <div className="w-6 h-6 rounded-full bg-indigo-500 text-white flex items-center justify-center text-sm font-bold">
-                  6
-                </div>
-                <div>
-                  <h4 className="font-medium">Smart Contract & Tokenization</h4>
-                  <p className="text-sm text-muted-foreground">
-                    Contract execution, token issuance, and blockchain validation
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-6 p-4 bg-muted rounded-lg">
-              <div className="flex items-start gap-2">
-                <AlertCircle className="h-5 w-5 text-amber-500 mt-0.5" />
-                <div>
-                  <h4 className="font-medium">Transaction Validation Keys (TxVK)</h4>
-                  <p className="text-sm text-muted-foreground">
-                    Each stage generates a unique TxVK for blockchain verification and tamper-evident history
-                  </p>
-                </div>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    </div>
+        <Button 
+          onClick={handleSubmitIntent}
+          disabled={submitting || !selectedProperty || !summary.trim()}
+          className="w-full"
+        >
+          {submitting ? "Submitting..." : "Submit Tokenization Intent"}
+        </Button>
+      </CardContent>
+    </Card>
   );
 }
