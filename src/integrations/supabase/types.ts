@@ -1289,7 +1289,13 @@ export type Database = {
         | "estate_firm"
         | "other"
       ream_token_status: "minted" | "burned" | "suspended"
-      ream_validation_status: "pending" | "ok" | "no" | "revisions_required"
+      ream_validation_status:
+        | "pending"
+        | "ok"
+        | "no"
+        | "revisions_required"
+        | "validated"
+        | "approved"
       transaction_status: "pending" | "completed" | "failed"
       transaction_type:
         | "token_purchase"
@@ -1463,7 +1469,14 @@ export const Constants = {
         "other",
       ],
       ream_token_status: ["minted", "burned", "suspended"],
-      ream_validation_status: ["pending", "ok", "no", "revisions_required"],
+      ream_validation_status: [
+        "pending",
+        "ok",
+        "no",
+        "revisions_required",
+        "validated",
+        "approved",
+      ],
       transaction_status: ["pending", "completed", "failed"],
       transaction_type: [
         "token_purchase",

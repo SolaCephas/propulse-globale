@@ -17,6 +17,9 @@ import {
 } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { REAMLodgementPanel } from "./ream-lodgement-panel";
+import { REAMOfferGeneration } from "./ream-offer-generation";
+import { REAMTokenizationEngine } from "./ream-tokenization-engine";
 
 interface TokenizationProcess {
   id: string;
@@ -24,7 +27,7 @@ interface TokenizationProcess {
   initiator_id: string;
   source: 'owner' | 'professional';
   summary: string;
-  status: 'pending' | 'ok' | 'no' | 'revisions_required';
+  status: 'pending' | 'ok' | 'no' | 'revisions_required' | 'validated' | 'approved';
   created_at: string;
   property?: {
     title: string;
@@ -39,7 +42,7 @@ interface ValidationRecord {
   intent_id: string;
   performed_by: string;
   role: 'lawyer' | 'architect' | 'valuer' | 'estate_firm' | 'other';
-  status: 'pending' | 'ok' | 'no' | 'revisions_required';
+  status: 'pending' | 'ok' | 'no' | 'revisions_required' | 'validated' | 'approved';
   validation_report: string;
   created_at: string;
 }
@@ -191,18 +194,30 @@ export function REAMTokenizationWorkflow() {
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-7">
           <TabsTrigger value="intents" className="flex items-center gap-2">
             <FileText className="h-4 w-4" />
-            Intent Submissions
+            Intents
           </TabsTrigger>
           <TabsTrigger value="validations" className="flex items-center gap-2">
             <FileCheck className="h-4 w-4" />
-            Validations
+            A-Level
+          </TabsTrigger>
+          <TabsTrigger value="lodgement" className="flex items-center gap-2">
+            <Building2 className="h-4 w-4" />
+            B-Level
+          </TabsTrigger>
+          <TabsTrigger value="offers" className="flex items-center gap-2">
+            <DollarSign className="h-4 w-4" />
+            Offers
+          </TabsTrigger>
+          <TabsTrigger value="tokenization" className="flex items-center gap-2">
+            <Coins className="h-4 w-4" />
+            Tokenization
           </TabsTrigger>
           <TabsTrigger value="txvk" className="flex items-center gap-2">
             <Coins className="h-4 w-4" />
-            Transaction Keys
+            TxVK
           </TabsTrigger>
           <TabsTrigger value="analytics" className="flex items-center gap-2">
             <Users className="h-4 w-4" />
@@ -395,6 +410,18 @@ export function REAMTokenizationWorkflow() {
           </Card>
         </TabsContent>
 
+        <TabsContent value="lodgement" className="space-y-4">
+          <REAMLodgementPanel />
+        </TabsContent>
+
+        <TabsContent value="offers" className="space-y-4">
+          <REAMOfferGeneration />
+        </TabsContent>
+
+        <TabsContent value="tokenization" className="space-y-4">
+          <REAMTokenizationEngine />
+        </TabsContent>
+
         <TabsContent value="analytics" className="space-y-4">
           <div className="grid gap-4 md:grid-cols-3">
             <Card>
@@ -439,32 +466,40 @@ export function REAMTokenizationWorkflow() {
 
           <Card>
             <CardHeader>
-              <CardTitle>Process Status Distribution</CardTitle>
+              <CardTitle>REAM Protocol Status</CardTitle>
+              <CardDescription>
+                Real-time overview of the complete tokenization pipeline
+              </CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="grid gap-4">
-                {['pending', 'ok', 'no', 'revisions_required'].map((status) => {
-                  const count = processes.filter(p => p.status === status).length;
-                  const percentage = processes.length > 0 ? (count / processes.length) * 100 : 0;
-                  
-                  return (
-                    <div key={status} className="flex items-center justify-between">
-                      <div className="flex items-center gap-2">
-                        {getStatusIcon(status)}
-                        <span className="capitalize">{status.replace('_', ' ')}</span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-medium">{count}</span>
-                        <div className="w-24">
-                          <Progress value={percentage} className="h-2" />
-                        </div>
-                        <span className="text-sm text-muted-foreground w-12">
-                          {percentage.toFixed(0)}%
-                        </span>
-                      </div>
+              <div className="space-y-4">
+                <div className="text-center">
+                  <div className="text-lg font-semibold mb-2">Active Tokenization Processes</div>
+                  <div className="text-3xl font-bold text-primary">{processes.length}</div>
+                </div>
+                
+                <div className="grid gap-4 md:grid-cols-3">
+                  <div className="p-4 border rounded-lg">
+                    <div className="text-sm font-medium text-muted-foreground">Pending Review</div>
+                    <div className="text-2xl font-bold">
+                      {processes.filter(p => p.status === 'pending').length}
                     </div>
-                  );
-                })}
+                  </div>
+                  
+                  <div className="p-4 border rounded-lg">
+                    <div className="text-sm font-medium text-muted-foreground">Validated</div>
+                    <div className="text-2xl font-bold text-green-600">
+                      {validations.filter(v => v.status === 'ok').length}
+                    </div>
+                  </div>
+
+                  <div className="p-4 border rounded-lg">
+                    <div className="text-sm font-medium text-muted-foreground">Transaction Keys</div>
+                    <div className="text-2xl font-bold text-blue-600">
+                      {txvks.length}
+                    </div>
+                  </div>
+                </div>
               </div>
             </CardContent>
           </Card>

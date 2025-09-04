@@ -81,7 +81,7 @@ export function REAMLodgementPanel() {
             country
           )
         `)
-        .eq('status', 'validated')
+        .eq('status', 'ok')
         .order('created_at', { ascending: false });
 
       if (intentsError) throw intentsError;
@@ -157,11 +157,11 @@ export function REAMLodgementPanel() {
 
       // Create panel review assignments for all required professionals
       const reviewAssignments = [
-        { role: 'lawyer_a', status: 'pending' },
-        { role: 'lawyer_b', status: 'pending' },
-        { role: 'law_firm_x', status: 'pending' },
-        { role: 'architectural_practice_y', status: 'pending' },
-        { role: 'estate_valuer_v', status: 'pending' }
+        { role: 'lawyer' as const, status: 'pending' as const },
+        { role: 'lawyer' as const, status: 'pending' as const },
+        { role: 'other' as const, status: 'pending' as const },
+        { role: 'architect' as const, status: 'pending' as const },
+        { role: 'valuer' as const, status: 'pending' as const }
       ];
 
       const { error: reviewsError } = await supabase
@@ -193,7 +193,7 @@ export function REAMLodgementPanel() {
     }
   };
 
-  const submitPanelReview = async (panelId: string, role: string, status: string, report: string) => {
+  const submitPanelReview = async (panelId: string, role: string, status: 'pending' | 'ok' | 'no' | 'revisions_required', report: string) => {
     try {
       const { data: userData } = await supabase.auth.getUser();
       
@@ -208,7 +208,7 @@ export function REAMLodgementPanel() {
           }
         })
         .eq('panel_id', panelId)
-        .eq('role', role);
+        .eq('role', role as 'lawyer' | 'architect' | 'valuer' | 'estate_firm' | 'other');
 
       if (error) throw error;
 
@@ -229,8 +229,8 @@ export function REAMLodgementPanel() {
         await supabase
           .from('ream_panels')
           .update({
-            status: approvedReviews === totalReviews ? 'approved' : 'revisions_required',
-            marketability_score,
+            status: approvedReviews === totalReviews ? 'ok' : 'revisions_required',
+            marketability_score: marketabilityScore,
             encumbrance_check: true,
             consolidated_report: {
               legal_review: "Complete",

@@ -86,7 +86,7 @@ export function REAMOfferGeneration() {
             )
           )
         `)
-        .eq('status', 'approved')
+        .eq('status', 'ok')
         .order('created_at', { ascending: false });
 
       if (panelsError) throw panelsError;
