@@ -13,6 +13,7 @@ import { MarketplaceSection } from '@/components/marketplace-section';
 import { WalletTransactions } from '@/components/wallet-transactions';
 import { WalletCreditUtility } from '@/components/wallet-credit-utility';
 import { RoleSelector } from '@/components/role-selector';
+import { AdminUserDetailsDialog } from '@/components/admin-user-details-dialog';
 import { 
   Building, 
   Users, 
@@ -61,6 +62,8 @@ const AdminDashboard = () => {
     totalInvestments: 0,
     totalValue: 0
   });
+  const [selectedUser, setSelectedUser] = useState<UserProfile | null>(null);
+  const [userDetailsOpen, setUserDetailsOpen] = useState(false);
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -224,6 +227,15 @@ const AdminDashboard = () => {
         variant: "destructive",
       });
     }
+  };
+
+  const handleViewUserDetails = (user: UserProfile) => {
+    setSelectedUser(user);
+    setUserDetailsOpen(true);
+  };
+
+  const handleUserUpdated = () => {
+    fetchData();
   };
 
   const getRoleColor = (role: string) => {
@@ -463,7 +475,11 @@ const AdminDashboard = () => {
                           Joined: {new Date(user.created_at).toLocaleDateString()}
                         </p>
                       </div>
-                      <Button variant="outline" size="sm">
+                      <Button 
+                        variant="outline" 
+                        size="sm"
+                        onClick={() => handleViewUserDetails(user)}
+                      >
                         <Eye className="h-4 w-4 mr-2" />
                         View Details
                       </Button>
@@ -556,6 +572,13 @@ const AdminDashboard = () => {
           </TabsContent>
         </Tabs>
       </div>
+      
+      <AdminUserDetailsDialog
+        user={selectedUser}
+        open={userDetailsOpen}
+        onOpenChange={setUserDetailsOpen}
+        onUserUpdated={handleUserUpdated}
+      />
     </div>
   );
 };
