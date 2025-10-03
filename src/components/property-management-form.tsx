@@ -6,9 +6,11 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { Building, Upload, Plus, FileText, UserCheck } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Building, Upload, Plus, FileText, UserCheck, AlertCircle } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
+import { propertySchema, validateAndSanitize } from "@/lib/validation";
 
 interface PropertyManagementFormProps {
   onPropertyAdded?: () => void;
@@ -36,6 +38,7 @@ export function PropertyManagementForm({ onPropertyAdded }: PropertyManagementFo
   const [availableOwners, setAvailableOwners] = useState<any[]>([]);
   const [poaReference, setPoaReference] = useState("");
   const [userRole, setUserRole] = useState<string | null>(null);
+  const [validationError, setValidationError] = useState("");
   const { toast } = useToast();
 
   useEffect(() => {
@@ -79,21 +82,31 @@ export function PropertyManagementForm({ onPropertyAdded }: PropertyManagementFo
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.title || !formData.address || !formData.city || !formData.country || !formData.property_type) {
-      toast({
-        title: "Missing Information",
-        description: "Please fill in all required fields",
-        variant: "destructive",
-      });
+    setValidationError("");
+
+    // Validate input
+    const validationData = {
+      title: formData.title,
+      description: formData.description,
+      property_type: formData.property_type,
+      address: formData.address,
+      city: formData.city,
+      country: formData.country,
+      total_area: formData.total_area ? Number(formData.total_area) : undefined,
+      bedrooms: formData.bedrooms ? Number(formData.bedrooms) : undefined,
+      bathrooms: formData.bathrooms ? Number(formData.bathrooms) : undefined,
+      year_built: formData.year_built ? Number(formData.year_built) : undefined,
+      estimated_value: formData.estimated_value ? Number(formData.estimated_value) : undefined
+    };
+
+    const validated = validateAndSanitize(propertySchema, validationData);
+    if ('error' in validated) {
+      setValidationError(validated.error);
       return;
     }
 
     if (addingOnBehalf && (!selectedOwnerId || !poaReference)) {
-      toast({
-        title: "Missing POA Information",
-        description: "Please select an owner and provide POA reference when adding on behalf",
-        variant: "destructive",
-      });
+      setValidationError("Please select an owner and provide POA reference when adding on behalf");
       return;
     }
 
@@ -184,6 +197,13 @@ export function PropertyManagementForm({ onPropertyAdded }: PropertyManagementFo
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-6">
+          {validationError && (
+            <Alert variant="destructive">
+              <AlertCircle className="h-4 w-4" />
+              <AlertDescription>{validationError}</AlertDescription>
+            </Alert>
+          )}
+          
           <div className="grid gap-6 md:grid-cols-2">
             <div className="space-y-4">
               <div className="space-y-2">

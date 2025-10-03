@@ -7,7 +7,10 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
-import { Heart, DollarSign } from "lucide-react";
+import { useEmailNotification } from "@/hooks/use-email-notification";
+import { interestSchema, validateAndSanitize } from "@/lib/validation";
+import { Heart, DollarSign, AlertCircle } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 
 interface PropertyInterestDialogProps {
   open: boolean;
@@ -28,10 +31,28 @@ export function PropertyInterestDialog({
   const [message, setMessage] = useState("");
   const [preBidAmount, setPreBidAmount] = useState("");
   const [anonymous, setAnonymous] = useState(false);
+  const [validationError, setValidationError] = useState("");
   const { toast } = useToast();
+  const { sendPropertyInterestNotification } = useEmailNotification();
 
   const handleSubmit = async () => {
     if (!propertyId) return;
+
+    setValidationError("");
+    
+    // Validate input
+    const validationData = {
+      interest_type: interestType,
+      message: message || undefined,
+      pre_bid_amount: interestType === 'pre_bid' && preBidAmount ? parseFloat(preBidAmount) : undefined,
+      anonymous
+    };
+
+    const validated = validateAndSanitize(interestSchema, validationData);
+    if ('error' in validated) {
+      setValidationError(validated.error);
+      return;
+    }
 
     setLoading(true);
     try {
@@ -51,6 +72,29 @@ export function PropertyInterestDialog({
 
       if (error) throw error;
 
+      // Send notification to property owner
+      try {
+        const { data: property } = await supabase
+          .from('properties')
+          .select('owner_id')
+          .eq('id', propertyId)
+          .single();
+
+        if (property) {
+          const { data: owner } = await supabase
+            .from('profiles')
+            .select('email')
+            .eq('user_id', property.owner_id)
+            .single();
+
+          if (owner?.email) {
+            await sendPropertyInterestNotification(propertyTitle, owner.email);
+          }
+        }
+      } catch (emailError) {
+        console.error('Failed to send notification:', emailError);
+      }
+
       toast({
         title: "Interest Submitted",
         description: `Your ${interestType === 'interest' ? 'interest' : 'pre-bid'} has been recorded for ${propertyTitle}`,
@@ -59,6 +103,7 @@ export function PropertyInterestDialog({
       setMessage("");
       setPreBidAmount("");
       setAnonymous(false);
+      setValidationError("");
       onOpenChange(false);
     } catch (error: any) {
       console.error('Error submitting interest:', error);
@@ -95,6 +140,13 @@ export function PropertyInterestDialog({
         </DialogHeader>
         
         <div className="space-y-4">
+          {validationError && (
+            <Alert variant="destructive">
+              <AlertCircle className="h-4 w-4" />
+              <AlertDescription>{validationError}</AlertDescription>
+            </Alert>
+          )}
+          
           <div>
             <h4 className="font-semibold text-sm text-muted-foreground">Property</h4>
             <p className="text-sm">{propertyTitle}</p>
