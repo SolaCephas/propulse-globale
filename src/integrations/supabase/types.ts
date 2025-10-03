@@ -14,6 +14,121 @@ export type Database = {
   }
   public: {
     Tables: {
+      document_uploads: {
+        Row: {
+          created_at: string | null
+          document_type: string
+          file_name: string
+          file_path: string
+          file_size: number
+          file_type: string
+          id: string
+          intent_id: string | null
+          property_id: string | null
+          rejection_reason: string | null
+          status: string | null
+          user_id: string
+          verified_at: string | null
+          verified_by: string | null
+        }
+        Insert: {
+          created_at?: string | null
+          document_type: string
+          file_name: string
+          file_path: string
+          file_size: number
+          file_type: string
+          id?: string
+          intent_id?: string | null
+          property_id?: string | null
+          rejection_reason?: string | null
+          status?: string | null
+          user_id: string
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Update: {
+          created_at?: string | null
+          document_type?: string
+          file_name?: string
+          file_path?: string
+          file_size?: number
+          file_type?: string
+          id?: string
+          intent_id?: string | null
+          property_id?: string | null
+          rejection_reason?: string | null
+          status?: string | null
+          user_id?: string
+          verified_at?: string | null
+          verified_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "document_uploads_intent_id_fkey"
+            columns: ["intent_id"]
+            isOneToOne: false
+            referencedRelation: "ream_intents"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "document_uploads_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "document_uploads_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties_public"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      email_queue: {
+        Row: {
+          body: string
+          created_at: string | null
+          error_message: string | null
+          id: string
+          recipient_email: string
+          recipient_user_id: string | null
+          sent_at: string | null
+          status: string | null
+          subject: string
+          template_data: Json | null
+          template_name: string | null
+        }
+        Insert: {
+          body: string
+          created_at?: string | null
+          error_message?: string | null
+          id?: string
+          recipient_email: string
+          recipient_user_id?: string | null
+          sent_at?: string | null
+          status?: string | null
+          subject: string
+          template_data?: Json | null
+          template_name?: string | null
+        }
+        Update: {
+          body?: string
+          created_at?: string | null
+          error_message?: string | null
+          id?: string
+          recipient_email?: string
+          recipient_user_id?: string | null
+          sent_at?: string | null
+          status?: string | null
+          subject?: string
+          template_data?: Json | null
+          template_name?: string | null
+        }
+        Relationships: []
+      }
       investment_projects: {
         Row: {
           available_shares: number
@@ -124,6 +239,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "investments_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties_public"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "investments_token_id_fkey"
             columns: ["token_id"]
             isOneToOne: false
@@ -203,6 +325,13 @@ export type Database = {
             columns: ["property_id"]
             isOneToOne: false
             referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "professional_validations_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties_public"
             referencedColumns: ["id"]
           },
         ]
@@ -449,6 +578,13 @@ export type Database = {
             referencedRelation: "properties"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "property_interest_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties_public"
+            referencedColumns: ["id"]
+          },
         ]
       }
       property_tokens: {
@@ -497,6 +633,13 @@ export type Database = {
             columns: ["property_id"]
             isOneToOne: false
             referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "property_tokens_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties_public"
             referencedColumns: ["id"]
           },
         ]
@@ -659,6 +802,13 @@ export type Database = {
             columns: ["property_id"]
             isOneToOne: false
             referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "ream_intents_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties_public"
             referencedColumns: ["id"]
           },
         ]
@@ -898,6 +1048,13 @@ export type Database = {
             referencedRelation: "properties"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "ream_tokens_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties_public"
+            referencedColumns: ["id"]
+          },
         ]
       }
       ream_txvk: {
@@ -1050,6 +1207,45 @@ export type Database = {
         }
         Relationships: []
       }
+      security_audit_log: {
+        Row: {
+          action: string
+          created_at: string | null
+          id: string
+          ip_address: unknown | null
+          new_values: Json | null
+          old_values: Json | null
+          record_id: string | null
+          table_name: string | null
+          user_agent: string | null
+          user_id: string | null
+        }
+        Insert: {
+          action: string
+          created_at?: string | null
+          id?: string
+          ip_address?: unknown | null
+          new_values?: Json | null
+          old_values?: Json | null
+          record_id?: string | null
+          table_name?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Update: {
+          action?: string
+          created_at?: string | null
+          id?: string
+          ip_address?: unknown | null
+          new_values?: Json | null
+          old_values?: Json | null
+          record_id?: string | null
+          table_name?: string | null
+          user_agent?: string | null
+          user_id?: string | null
+        }
+        Relationships: []
+      }
       transactions: {
         Row: {
           amount: number
@@ -1093,6 +1289,13 @@ export type Database = {
             columns: ["property_id"]
             isOneToOne: false
             referencedRelation: "properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "transactions_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "properties_public"
             referencedColumns: ["id"]
           },
           {
@@ -1209,7 +1412,81 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      properties_public: {
+        Row: {
+          address: string | null
+          bathrooms: number | null
+          bedrooms: number | null
+          built_area: number | null
+          city: string | null
+          completion_percentage: number | null
+          country: string | null
+          created_at: string | null
+          description: string | null
+          estimated_value: number | null
+          id: string | null
+          images: string[] | null
+          latitude: number | null
+          listed_since: string | null
+          longitude: number | null
+          pre_tokenization_interest_count: number | null
+          property_type: string | null
+          status: Database["public"]["Enums"]["property_status"] | null
+          title: string | null
+          total_area: number | null
+          validated_value: number | null
+          year_built: number | null
+        }
+        Insert: {
+          address?: string | null
+          bathrooms?: number | null
+          bedrooms?: number | null
+          built_area?: number | null
+          city?: string | null
+          completion_percentage?: number | null
+          country?: string | null
+          created_at?: string | null
+          description?: string | null
+          estimated_value?: number | null
+          id?: string | null
+          images?: string[] | null
+          latitude?: number | null
+          listed_since?: string | null
+          longitude?: number | null
+          pre_tokenization_interest_count?: number | null
+          property_type?: string | null
+          status?: Database["public"]["Enums"]["property_status"] | null
+          title?: string | null
+          total_area?: number | null
+          validated_value?: number | null
+          year_built?: number | null
+        }
+        Update: {
+          address?: string | null
+          bathrooms?: number | null
+          bedrooms?: number | null
+          built_area?: number | null
+          city?: string | null
+          completion_percentage?: number | null
+          country?: string | null
+          created_at?: string | null
+          description?: string | null
+          estimated_value?: number | null
+          id?: string | null
+          images?: string[] | null
+          latitude?: number | null
+          listed_since?: string | null
+          longitude?: number | null
+          pre_tokenization_interest_count?: number | null
+          property_type?: string | null
+          status?: Database["public"]["Enums"]["property_status"] | null
+          title?: string | null
+          total_area?: number | null
+          validated_value?: number | null
+          year_built?: number | null
+        }
+        Relationships: []
+      }
     }
     Functions: {
       credit_portfolio_bonus: {
@@ -1238,6 +1515,27 @@ export type Database = {
       is_admin: {
         Args: { user_id?: string }
         Returns: boolean
+      }
+      log_security_event: {
+        Args: {
+          p_action: string
+          p_new_values?: Json
+          p_old_values?: Json
+          p_record_id?: string
+          p_table_name?: string
+        }
+        Returns: undefined
+      }
+      queue_email: {
+        Args: {
+          p_body: string
+          p_recipient_email: string
+          p_recipient_user_id: string
+          p_subject: string
+          p_template_data?: Json
+          p_template_name?: string
+        }
+        Returns: string
       }
       ream_audit_log: {
         Args: {
