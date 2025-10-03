@@ -14,6 +14,9 @@ import { WalletTransactions } from '@/components/wallet-transactions';
 import { WalletCreditUtility } from '@/components/wallet-credit-utility';
 import { RoleSelector } from '@/components/role-selector';
 import { AdminUserDetailsDialog } from '@/components/admin-user-details-dialog';
+import { InvestmentProjectsAdmin } from '@/components/investment-projects-admin';
+import { SendBulkEmailsAdmin } from '@/components/send-bulk-emails-admin';
+import { PlatformAnalyticsAdmin } from '@/components/platform-analytics-admin';
 import { 
   Building, 
   Users, 
@@ -373,30 +376,34 @@ const AdminDashboard = () => {
 
         {/* Admin Interface Tabs - Color Coded */}
         <Tabs defaultValue="dashboard" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-6">
+          <TabsList className="grid w-full grid-cols-7">
             <TabsTrigger value="dashboard" className="data-[state=active]:bg-green-100 data-[state=active]:text-green-800">
               <Home className="h-4 w-4 mr-2" />
-              Owner Dashboard
+              Owner
             </TabsTrigger>
             <TabsTrigger value="marketplace" className="data-[state=active]:bg-blue-100 data-[state=active]:text-blue-800">
               <Store className="h-4 w-4 mr-2" />
-              Investor Marketplace
+              Investor
+            </TabsTrigger>
+            <TabsTrigger value="projects" className="data-[state=active]:bg-indigo-100 data-[state=active]:text-indigo-800">
+              <Building className="h-4 w-4 mr-2" />
+              Projects
             </TabsTrigger>
             <TabsTrigger value="wallet" className="data-[state=active]:bg-purple-100 data-[state=active]:text-purple-800">
               <Wallet className="h-4 w-4 mr-2" />
-              Enhanced Wallet
+              Wallet
             </TabsTrigger>
             <TabsTrigger value="transactions" className="data-[state=active]:bg-yellow-100 data-[state=active]:text-yellow-800">
               <CreditCard className="h-4 w-4 mr-2" />
-              Wallet Actions
+              Actions
             </TabsTrigger>
             <TabsTrigger value="users" className="data-[state=active]:bg-red-100 data-[state=active]:text-red-800">
               <Users className="h-4 w-4 mr-2" />
-              Users Management
+              Users
             </TabsTrigger>
             <TabsTrigger value="system" className="data-[state=active]:bg-gray-100 data-[state=active]:text-gray-800">
               <Settings className="h-4 w-4 mr-2" />
-              System Settings
+              System
             </TabsTrigger>
           </TabsList>
 
@@ -431,6 +438,17 @@ const AdminDashboard = () => {
               <p className="text-sm text-purple-700">Portfolio management and wallet features with demo bonus system</p>
             </div>
             <EnhancedWalletSection userRole="admin" roleColor="bg-red-100 text-red-800" />
+          </TabsContent>
+
+          <TabsContent value="projects" className="space-y-4">
+            <div className="bg-indigo-50 border border-indigo-200 rounded-lg p-4 mb-4">
+              <div className="flex items-center mb-2">
+                <div className="w-3 h-3 bg-indigo-500 rounded-full mr-2"></div>
+                <span className="font-semibold text-indigo-800">Investment Projects Management</span>
+              </div>
+              <p className="text-sm text-indigo-700">Create and manage development projects, eREITs, and joint ventures</p>
+            </div>
+            <InvestmentProjectsAdmin />
           </TabsContent>
 
           <TabsContent value="transactions" className="space-y-4">

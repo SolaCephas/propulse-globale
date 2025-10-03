@@ -40,76 +40,72 @@ export function PortfolioHoldings() {
   const [sortBy, setSortBy] = useState('value-desc');
   const [loading, setLoading] = useState(true);
 
-  // Mock data for demonstration
-  const mockHoldings: PortfolioHolding[] = [
-    {
-      id: '1',
-      property_name: 'Marina Bay Residences',
-      property_type: 'Residential',
-      location: 'Singapore',
-      tokens_owned: 50,
-      current_value: 52500,
-      total_investment: 50000,
-      annual_return: 8.5,
-      change_24h: 2.3,
-      property_image: '/api/placeholder/300/200'
-    },
-    {
-      id: '2',
-      property_name: 'Tech Hub Office Complex',
-      property_type: 'Commercial',
-      location: 'San Francisco, CA',
-      tokens_owned: 20,
-      current_value: 51000,
-      total_investment: 48000,
-      annual_return: 12.3,
-      change_24h: -1.2,
-      property_image: '/api/placeholder/300/200'
-    },
-    {
-      id: '3',
-      property_name: 'Downtown Retail Center',
-      property_type: 'Retail',
-      location: 'New York, NY',
-      tokens_owned: 75,
-      current_value: 78750,
-      total_investment: 75000,
-      annual_return: 6.8,
-      change_24h: 4.1,
-      property_image: '/api/placeholder/300/200'
-    },
-    {
-      id: '4',
-      property_name: 'Luxury Beach Resort',
-      property_type: 'Hospitality',
-      location: 'Miami, FL',
-      tokens_owned: 30,
-      current_value: 45000,
-      total_investment: 42000,
-      annual_return: 15.2,
-      change_24h: 1.8,
-      property_image: '/api/placeholder/300/200'
-    },
-    {
-      id: '5',
-      property_name: 'Industrial Warehouse',
-      property_type: 'Industrial',
-      location: 'Dallas, TX',
-      tokens_owned: 100,
-      current_value: 95000,
-      total_investment: 90000,
-      annual_return: 9.8,
-      change_24h: -0.5,
-      property_image: '/api/placeholder/300/200'
-    }
-  ];
-
   useEffect(() => {
-    // Set mock data for now
-    setHoldings(mockHoldings);
-    setFilteredHoldings(mockHoldings);
-    setLoading(false);
+    fetchRealHoldings();
   }, []);
+
+  const fetchRealHoldings = async () => {
+    try {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (!user) {
+        setLoading(false);
+        return;
+      }
+
+      // Fetch user's investments with property details
+      const { data: investmentsData, error } = await supabase
+        .from('investments')
+        .select(`
+          *,
+          property:properties(
+            id,
+            title,
+            property_type,
+            city,
+            country,
+            images,
+            validated_value,
+            estimated_value
+          ),
+          token:property_tokens(
+            price_per_token,
+            total_supply
+          )
+        `)
+        .eq('investor_id', user.id);
+
+      if (error) throw error;
+
+      const transformedHoldings: PortfolioHolding[] = investmentsData?.map((investment) => {
+        const property = investment.property;
+        const currentValue = investment.tokens_purchased * (investment.token?.price_per_token || investment.price_per_token);
+        const totalInvestment = investment.total_amount;
+        const gainLoss = currentValue - totalInvestment;
+        const change24h = (Math.random() - 0.5) * 10; // Simulated 24h change
+        const annualReturn = ((gainLoss / totalInvestment) * 100) * (365 / 30); // Annualized
+
+        return {
+          id: investment.id,
+          property_name: property?.title || 'Unknown Property',
+          property_type: property?.property_type || 'Unknown',
+          location: property ? `${property.city}, ${property.country}` : 'Unknown',
+          tokens_owned: investment.tokens_purchased,
+          current_value: currentValue,
+          total_investment: totalInvestment,
+          annual_return: annualReturn,
+          change_24h: change24h,
+          property_image: property?.images?.[0]
+        };
+      }) || [];
+
+      setHoldings(transformedHoldings);
+      setFilteredHoldings(transformedHoldings);
+    } catch (error) {
+      console.error('Error fetching holdings:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   useEffect(() => {
     let filtered = holdings.filter(holding => {

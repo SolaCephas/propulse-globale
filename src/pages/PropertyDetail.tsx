@@ -8,6 +8,7 @@ import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { InvestmentPurchaseDialog } from '@/components/investment-purchase-dialog';
 
 interface PropertyDetail {
   id: string;
@@ -34,6 +35,7 @@ interface PropertyDetail {
 }
 
 interface PropertyToken {
+  id: string;
   token_name: string;
   token_symbol: string;
   total_supply: number;
@@ -50,6 +52,7 @@ const PropertyDetail = () => {
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState<any>(null);
   const [userRole, setUserRole] = useState<string | null>(null);
+  const [purchaseDialogOpen, setPurchaseDialogOpen] = useState(false);
 
   useEffect(() => {
     const checkUser = async () => {
@@ -367,7 +370,17 @@ const PropertyDetail = () => {
                     </div>
                   </div>
 
-                  <Button className="w-full" size="lg">
+                  <Button 
+                    className="w-full" 
+                    size="lg"
+                    onClick={() => {
+                      if (isInvestor) {
+                        setPurchaseDialogOpen(true);
+                      } else {
+                        navigate('/auth');
+                      }
+                    }}
+                  >
                     {isInvestor ? 'Invest Now' : 'Sign Up to Invest'}
                   </Button>
                 </CardContent>
@@ -420,6 +433,30 @@ const PropertyDetail = () => {
           </div>
         </div>
       </div>
+
+      {/* Investment Purchase Dialog */}
+      {token && property && (
+        <InvestmentPurchaseDialog
+          open={purchaseDialogOpen}
+          onOpenChange={setPurchaseDialogOpen}
+          property={{
+            id: property.id,
+            title: property.title
+          }}
+          token={{
+            id: token.id,
+            price_per_token: token.price_per_token,
+            available_supply: token.available_supply
+          }}
+          onSuccess={() => {
+            fetchPropertyDetail();
+            toast({
+              title: "Investment Successful",
+              description: "Your investment has been recorded successfully",
+            });
+          }}
+        />
+      )}
     </div>
   );
 };
