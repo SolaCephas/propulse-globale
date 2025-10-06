@@ -12,6 +12,7 @@ import AdminDashboard from "./pages/AdminDashboard";
 import PropertyDetail from "./pages/PropertyDetail";
 import { PortfolioHoldings } from "./pages/PortfolioHoldings";
 import REAMTokenization from "./pages/REAMTokenization";
+import ProjectSalesView from "./pages/ProjectSalesView";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -32,6 +33,7 @@ const App = () => (
           <Route path="/dashboard/admin" element={<AdminDashboard />} />
           <Route path="/portfolio" element={<PortfolioHoldings />} />
           <Route path="/ream" element={<REAMTokenization />} />
+          <Route path="/project/:projectId/sales" element={<ProjectSalesView />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
           <Route path="*" element={<NotFound />} />
         </Routes>

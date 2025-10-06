@@ -14,6 +14,83 @@ export type Database = {
   }
   public: {
     Tables: {
+      apartment_units: {
+        Row: {
+          area_sqm: number
+          bathrooms: number
+          bedrooms: number
+          coordinates: Json
+          created_at: string
+          features: string[] | null
+          floor_number: number
+          floor_plan_url: string | null
+          id: string
+          notes: string | null
+          price_usd: number
+          project_id: string
+          reserved_at: string | null
+          reserved_by: string | null
+          sold_at: string | null
+          sold_to: string | null
+          status: Database["public"]["Enums"]["plot_status"]
+          unit_number: string
+          unit_type: string | null
+          updated_at: string
+        }
+        Insert: {
+          area_sqm: number
+          bathrooms: number
+          bedrooms: number
+          coordinates: Json
+          created_at?: string
+          features?: string[] | null
+          floor_number: number
+          floor_plan_url?: string | null
+          id?: string
+          notes?: string | null
+          price_usd: number
+          project_id: string
+          reserved_at?: string | null
+          reserved_by?: string | null
+          sold_at?: string | null
+          sold_to?: string | null
+          status?: Database["public"]["Enums"]["plot_status"]
+          unit_number: string
+          unit_type?: string | null
+          updated_at?: string
+        }
+        Update: {
+          area_sqm?: number
+          bathrooms?: number
+          bedrooms?: number
+          coordinates?: Json
+          created_at?: string
+          features?: string[] | null
+          floor_number?: number
+          floor_plan_url?: string | null
+          id?: string
+          notes?: string | null
+          price_usd?: number
+          project_id?: string
+          reserved_at?: string | null
+          reserved_by?: string | null
+          sold_at?: string | null
+          sold_to?: string | null
+          status?: Database["public"]["Enums"]["plot_status"]
+          unit_number?: string
+          unit_type?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "apartment_units_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "investment_projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       document_uploads: {
         Row: {
           created_at: string | null
@@ -128,6 +205,50 @@ export type Database = {
           template_name?: string | null
         }
         Relationships: []
+      }
+      floor_plans: {
+        Row: {
+          available_units: number
+          created_at: string
+          floor_name: string
+          floor_number: number
+          id: string
+          project_id: string
+          svg_data: string
+          total_units: number
+          updated_at: string
+        }
+        Insert: {
+          available_units?: number
+          created_at?: string
+          floor_name: string
+          floor_number: number
+          id?: string
+          project_id: string
+          svg_data: string
+          total_units?: number
+          updated_at?: string
+        }
+        Update: {
+          available_units?: number
+          created_at?: string
+          floor_name?: string
+          floor_number?: number
+          id?: string
+          project_id?: string
+          svg_data?: string
+          total_units?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "floor_plans_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "investment_projects"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       investment_projects: {
         Row: {
@@ -277,6 +398,71 @@ export type Database = {
           source_transaction_id?: string | null
         }
         Relationships: []
+      }
+      plots: {
+        Row: {
+          area_sqm: number
+          coordinates: Json
+          created_at: string
+          features: string[] | null
+          id: string
+          notes: string | null
+          plot_number: string
+          plot_type: string | null
+          price_usd: number
+          project_id: string
+          reserved_at: string | null
+          reserved_by: string | null
+          sold_at: string | null
+          sold_to: string | null
+          status: Database["public"]["Enums"]["plot_status"]
+          updated_at: string
+        }
+        Insert: {
+          area_sqm: number
+          coordinates: Json
+          created_at?: string
+          features?: string[] | null
+          id?: string
+          notes?: string | null
+          plot_number: string
+          plot_type?: string | null
+          price_usd: number
+          project_id: string
+          reserved_at?: string | null
+          reserved_by?: string | null
+          sold_at?: string | null
+          sold_to?: string | null
+          status?: Database["public"]["Enums"]["plot_status"]
+          updated_at?: string
+        }
+        Update: {
+          area_sqm?: number
+          coordinates?: Json
+          created_at?: string
+          features?: string[] | null
+          id?: string
+          notes?: string | null
+          plot_number?: string
+          plot_type?: string | null
+          price_usd?: number
+          project_id?: string
+          reserved_at?: string | null
+          reserved_by?: string | null
+          sold_at?: string | null
+          sold_to?: string | null
+          status?: Database["public"]["Enums"]["plot_status"]
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "plots_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: false
+            referencedRelation: "investment_projects"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       professional_validations: {
         Row: {
@@ -1567,6 +1753,7 @@ export type Database = {
         | "permit_documents"
         | "environmental_report"
         | "other"
+      plot_status: "available" | "reserved" | "sold" | "not_released"
       property_status:
         | "draft"
         | "pending_validation"
@@ -1745,6 +1932,7 @@ export const Constants = {
         "environmental_report",
         "other",
       ],
+      plot_status: ["available", "reserved", "sold", "not_released"],
       property_status: [
         "draft",
         "pending_validation",

@@ -7,9 +7,10 @@ import { Badge } from "@/components/ui/badge";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Building, MapPin, Calendar, TrendingUp, DollarSign, Download } from "lucide-react";
+import { Building, MapPin, Calendar, TrendingUp, DollarSign, Download, MapIcon } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { Link } from "react-router-dom";
 
 interface InvestmentProject {
   id: string;
@@ -346,6 +347,13 @@ export function InvestmentProjectsSection() {
                           </DialogContent>
                         </Dialog>
                       )}
+
+                      <Link to={`/project/${project.id}/sales`}>
+                        <Button variant="outline" className="w-full">
+                          <MapIcon className="mr-2 h-4 w-4" />
+                          View Sales Plan
+                        </Button>
+                      </Link>
                     </div>
                   </CardContent>
                 </Card>
