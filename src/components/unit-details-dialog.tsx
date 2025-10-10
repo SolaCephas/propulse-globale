@@ -10,7 +10,10 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Bed, Bath, Ruler, DollarSign, Home } from 'lucide-react';
+import { Progress } from '@/components/ui/progress';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Bed, Bath, Ruler, DollarSign, Home, CheckCircle, TrendingUp } from 'lucide-react';
 import { toast } from 'sonner';
 
 interface ApartmentUnit {
@@ -25,6 +28,8 @@ interface ApartmentUnit {
   unit_type: string | null;
   features: string[] | null;
   floor_plan_url: string | null;
+  contributions_usd?: number;
+  contribution_percentage?: number;
 }
 
 interface UnitDetailsDialogProps {
@@ -41,32 +46,53 @@ export const UnitDetailsDialog: React.FC<UnitDetailsDialogProps> = ({
   onReserve,
 }) => {
   const [loading, setLoading] = useState(false);
+  const [contributionAmount, setContributionAmount] = useState('');
 
-  const handleReserve = async () => {
+  const contributionPercentage = unit?.contribution_percentage || 0;
+  const remainingAmount = unit ? unit.price_usd - (unit.contributions_usd || 0) : 0;
+
+  const handleContribute = async () => {
+    const amount = parseFloat(contributionAmount);
+    if (!amount || amount <= 0) {
+      toast.error('Please enter a valid contribution amount');
+      return;
+    }
+
     setLoading(true);
     try {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) {
-        toast.error('Please sign in to reserve a unit');
+        toast.error('Please sign in to contribute');
         return;
       }
 
+      const newContributions = (unit?.contributions_usd || 0) + amount;
+
       const { error } = await supabase
         .from('apartment_units')
-        .update({
-          status: 'reserved',
-          reserved_by: user.id,
-          reserved_at: new Date().toISOString(),
+        .update({ 
+          contributions_usd: newContributions
         })
-        .eq('id', unit.id);
+        .eq('id', unit!.id);
 
       if (error) throw error;
 
-      toast.success('Unit reserved successfully!');
+      const newPercentage = (newContributions / unit!.price_usd) * 100;
+
+      toast.success(
+        newPercentage >= 60 
+          ? `Contribution successful! Unit automatically reserved at ${newPercentage.toFixed(1)}% funding.`
+          : `Contribution successful! ${newPercentage.toFixed(1)}% funded.`
+      );
+
+      setContributionAmount('');
       onReserve();
+      if (newPercentage < 60) {
+        onOpenChange(false);
+      }
     } catch (error) {
-      console.error('Error reserving unit:', error);
-      toast.error('Failed to reserve unit');
+      console.error('Error contributing:', error);
+      toast.error('Failed to process contribution');
     } finally {
       setLoading(false);
     }
@@ -96,6 +122,27 @@ export const UnitDetailsDialog: React.FC<UnitDetailsDialogProps> = ({
         </DialogHeader>
 
         <div className="space-y-4 py-4">
+          {/* Contribution Progress */}
+          {unit.status === 'available' && (
+            <div className="bg-secondary/30 p-4 rounded-lg space-y-3">
+              <div className="flex justify-between items-center">
+                <span className="text-sm font-medium">Funding Progress</span>
+                <span className="text-sm font-bold">{contributionPercentage.toFixed(1)}%</span>
+              </div>
+              <Progress value={contributionPercentage} className="h-2" />
+              <div className="flex justify-between text-xs text-muted-foreground">
+                <span>${(unit.contributions_usd || 0).toLocaleString()} raised</span>
+                <span>${remainingAmount.toLocaleString()} remaining</span>
+              </div>
+              {contributionPercentage >= 60 && (
+                <Badge variant="default" className="w-full justify-center">
+                  <CheckCircle className="h-3 w-3 mr-1" />
+                  Auto-Reserved at 60% Funding
+                  </Badge>
+              )}
+            </div>
+          )}
+
           <div className="flex items-center gap-3">
             <DollarSign className="h-5 w-5 text-muted-foreground" />
             <div>
@@ -158,17 +205,38 @@ export const UnitDetailsDialog: React.FC<UnitDetailsDialogProps> = ({
               </Button>
             </div>
           )}
+
+          {/* Contribution Input */}
+          {unit.status === 'available' && (
+            <div className="space-y-3 pt-4 border-t">
+              <Label htmlFor="contribution">Make a Contribution</Label>
+              <div className="flex gap-2">
+                <Input
+                  id="contribution"
+                  type="number"
+                  placeholder="Enter amount"
+                  value={contributionAmount}
+                  onChange={(e) => setContributionAmount(e.target.value)}
+                />
+                <Button 
+                  onClick={handleContribute} 
+                  disabled={loading}
+                >
+                  <TrendingUp className="h-4 w-4 mr-2" />
+                  Contribute
+                </Button>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Contribute towards this unit. At 60% funding, it will be automatically reserved.
+              </p>
+            </div>
+          )}
         </div>
 
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
             Close
           </Button>
-          {unit.status === 'available' && (
-            <Button onClick={handleReserve} disabled={loading}>
-              {loading ? 'Reserving...' : 'Reserve Unit'}
-            </Button>
-          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>

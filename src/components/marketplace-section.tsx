@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { PropertyCard } from './property-card';
 import { ListedPropertyCard } from './listed-property-card';
+import { CompactPropertyCard } from './compact-property-card';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Badge } from './ui/badge';
-import { Search, Filter, SlidersHorizontal, TrendingUp, Loader2 } from 'lucide-react';
+import { Search, Filter, SlidersHorizontal, TrendingUp, Loader2, Lock } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
+import { useNavigate } from 'react-router-dom';
 import property1 from '@/assets/property-1.jpg';
 import property2 from '@/assets/property-2.jpg';
 import property3 from '@/assets/property-3.jpg';
@@ -34,13 +36,16 @@ interface PropertyData {
 const defaultImages = [property1, property2, property3];
 
 export function MarketplaceSection() {
+  const navigate = useNavigate();
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedFilter, setSelectedFilter] = useState('all');
   const [properties, setProperties] = useState<PropertyData[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const [totalProperties, setTotalProperties] = useState(0);
-  const pageSize = 20;
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [viewMode, setViewMode] = useState<'compact' | 'full'>('compact');
+  const pageSize = 4; // Show only 4 properties at once
 
   const fetchProperties = async (page = 1) => {
     try {
@@ -128,8 +133,14 @@ export function MarketplaceSection() {
   };
 
   useEffect(() => {
+    checkAuth();
     fetchProperties(currentPage);
   }, [currentPage]);
+
+  const checkAuth = async () => {
+    const { data: { user } } = await supabase.auth.getUser();
+    setIsAuthenticated(!!user);
+  };
 
   const filteredProperties = properties.filter(property => {
     const matchesSearch = property.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -166,16 +177,38 @@ export function MarketplaceSection() {
 
         {/* Search and Filters */}
         <div className="mb-8">
-          <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
-            {/* Search */}
-            <div className="relative flex-1 max-w-md">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder="Search properties..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-10"
-              />
+          <div className="flex flex-col gap-4">
+            <div className="flex flex-col md:flex-row gap-4 items-center justify-between">
+              {/* Search */}
+              <div className="relative flex-1 max-w-md">
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  placeholder="Search properties..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pl-10"
+                />
+              </div>
+
+              {/* View Mode Toggle */}
+              <div className="flex gap-2">
+                <Button
+                  variant={viewMode === 'compact' ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={() => setViewMode('compact')}
+                >
+                  Compact View
+                </Button>
+                <Button
+                  variant={viewMode === 'full' ? 'default' : 'outline'}
+                  size="sm"
+                  onClick={() => setViewMode('full')}
+                  disabled={!isAuthenticated}
+                >
+                  {!isAuthenticated && <Lock className="h-4 w-4 mr-2" />}
+                  Full View
+                </Button>
+              </div>
             </div>
 
             {/* Filters */}
@@ -243,16 +276,29 @@ export function MarketplaceSection() {
           </div>
         </div>
 
-        {/* Properties Grid - 4 columns x 5 rows */}
+        {/* Properties Display */}
         {loading && currentPage === 1 ? (
           <div className="flex justify-center items-center py-12">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
             <span className="ml-2 text-muted-foreground">Loading properties...</span>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12 justify-items-center">
+          <div className={viewMode === 'compact' ? "space-y-4 mb-12" : "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-12 justify-items-center"}>
             {filteredProperties.map((property) => (
-              property.status === 'listed' ? (
+              viewMode === 'compact' ? (
+                <CompactPropertyCard
+                  key={property.id}
+                  id={property.id}
+                  title={property.title}
+                  location={property.location}
+                  image={property.image}
+                  tokenPrice={property.tokenPrice}
+                  availableTokens={property.availableTokens}
+                  annualReturn={property.annualReturn}
+                  propertyValue={property.propertyValue}
+                  status={property.status === 'active' ? 'active' : property.status === 'sold' ? 'sold' : 'upcoming'}
+                />
+              ) : property.status === 'listed' ? (
                 <ListedPropertyCard
                   key={property.id}
                   id={property.id}

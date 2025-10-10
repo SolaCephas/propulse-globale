@@ -19,6 +19,8 @@ export type Database = {
           area_sqm: number
           bathrooms: number
           bedrooms: number
+          contribution_percentage: number | null
+          contributions_usd: number | null
           coordinates: Json
           created_at: string
           features: string[] | null
@@ -41,6 +43,8 @@ export type Database = {
           area_sqm: number
           bathrooms: number
           bedrooms: number
+          contribution_percentage?: number | null
+          contributions_usd?: number | null
           coordinates: Json
           created_at?: string
           features?: string[] | null
@@ -63,6 +67,8 @@ export type Database = {
           area_sqm?: number
           bathrooms?: number
           bedrooms?: number
+          contribution_percentage?: number | null
+          contributions_usd?: number | null
           coordinates?: Json
           created_at?: string
           features?: string[] | null
@@ -402,6 +408,8 @@ export type Database = {
       plots: {
         Row: {
           area_sqm: number
+          contribution_percentage: number | null
+          contributions_usd: number | null
           coordinates: Json
           created_at: string
           features: string[] | null
@@ -420,6 +428,8 @@ export type Database = {
         }
         Insert: {
           area_sqm: number
+          contribution_percentage?: number | null
+          contributions_usd?: number | null
           coordinates: Json
           created_at?: string
           features?: string[] | null
@@ -438,6 +448,8 @@ export type Database = {
         }
         Update: {
           area_sqm?: number
+          contribution_percentage?: number | null
+          contributions_usd?: number | null
           coordinates?: Json
           created_at?: string
           features?: string[] | null
